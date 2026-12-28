@@ -1,12 +1,16 @@
 package tech.jarno.pingot.forge;
 
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 import tech.jarno.pingot.PingotFood;
 import tech.jarno.pingot.PingotItem;
 
@@ -25,7 +29,13 @@ public class ForgePingot {
 
     private static void onBuildCreativeModeTabContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
-            ITEMS.getEntries().forEach(event::accept);
+            // Right after the cooked porkchop, or at the end if another mod removed that
+            ItemStack previous = new ItemStack(Items.COOKED_PORKCHOP);
+            for (RegistryObject<Item> item : ITEMS.getEntries()) {
+                ItemStack stack = new ItemStack(item.get());
+                event.getEntries().putAfter(previous, stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                previous = stack;
+            }
         }
     }
 }

@@ -9,8 +9,8 @@ Run ./build-all.sh first. Then:
     python3 tools/server_test.py --list           show what would run
 
 For each version in versions/ this installs a server with the newest loader in build/server-test/, adds the jar from
-build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values and the log.
-The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
+build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values, the
+item tags, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
 
 It needs Java 17, 21 and 25 for all versions (found in the usual places, or through JAVA_HOME_17 and so on), and only
 Python's standard library. Running it means you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA).
@@ -30,6 +30,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, 'build', 'server-test')
@@ -48,11 +49,12 @@ RECIPES = [
     ('smoker', 'pingot_mod:pingot', 'pingot_mod:cooked_pingot', 5),
     ('furnace', 'pingot_mod:pingot', 'pingot_mod:cooked_pingot', 10),
 ]
-# Item, hunger, saturation (as the game stores it), index of a recipe above that makes it
+# Item, hunger, saturation (as the game stores it), index of a recipe above that makes it, tag other mods find it by
 FOODS = [
-    ('pingot_mod:pingot', 5, '6.0f', 0),
-    ('pingot_mod:cooked_pingot', 9, '28.800001f', 1),
+    ('pingot_mod:pingot', 5, '6.0f', 0, 'c:foods/raw_meat'),
+    ('pingot_mod:cooked_pingot', 9, '28.800001f', 1, 'c:foods/cooked_meat'),
 ]
+LANG = 'assets/pingot_mod/lang/'
 
 
 class TestError(Exception):
@@ -251,7 +253,19 @@ class ServerTest:
 
     # ---- the checks
 
+    def check_languages(self):
+        """Every language file in the jar has to translate exactly the texts that the English one has."""
+        with zipfile.ZipFile(self.jar) as jar:
+            texts = {name[len(LANG):]: json.loads(jar.read(name)) for name in jar.namelist()
+                     if name.startswith(LANG) and name.endswith('.json')}
+        english = texts.get('en_us.json', {})
+        self.results['the jar has translations'] = bool(english) and len(texts) > 1
+        for name, translated in sorted(texts.items()):
+            self.results[f'{name} has every text'] = translated.keys() == english.keys() and all(
+                isinstance(text, str) and text.strip() for text in translated.values())
+
     def check(self):
+        self.check_languages()
         modern = self.mc != '1.20.1'  # item components instead of NBT
         y = -60  # right on top of the flat world
         time.sleep(2)
@@ -283,14 +297,17 @@ class ServerTest:
 
         # 1.20.1 has no commands to look these up
         if modern:
-            for item, nutrition, saturation, x in FOODS:
+            for item, nutrition, saturation, x, tag in FOODS:
                 slot = f'if items block {x} {y} 0 container.2'
                 self.results[f'{item} is {nutrition} hunger and {saturation} saturation'] = self.ask(
                     f'{slot} {item}[minecraft:food={{nutrition:{nutrition},saturation:{saturation}}}]')
                 self.results[f'wolves eat {item}'] = self.ask(f'{slot} #minecraft:wolf_food')
+                for t in (tag, 'c:foods'):
+                    self.results[f'{item} is in #{t}'] = self.ask(f'{slot} #{t}')
 
+        # The repository's own folder is usually called Pingot too, so a path to it doesn't count
         problems = [line for line in self.lines
-                    if re.search('pingot', line, re.I) and re.search(r"ERROR|WARN|Exception|Couldn.t|Failed", line)]
+                    if re.search('pingot', line.replace(ROOT, ''), re.I) and re.search(r"ERROR|WARN|Exception|Couldn.t|Failed", line)]
         self.results['no warnings or errors about pingot in the log' + (f' ({problems[0][:300]})' if problems else '')] = not problems
 
     def run(self):

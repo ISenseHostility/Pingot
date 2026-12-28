@@ -11,9 +11,11 @@ public class FabricPingot implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        for (PingotFood food : PingotFood.values()) {
-            Item item = Registry.register(BuiltInRegistries.ITEM, PingotItem.key(food), new PingotItem(food));
-            FabricCreativeTab.addToFoodAndDrinks(item);
+        PingotFood[] foods = PingotFood.values();
+        Item[] items = new Item[foods.length];
+        for (int i = 0; i < foods.length; i++) {
+            items[i] = Registry.register(BuiltInRegistries.ITEM, PingotItem.key(foods[i]), new PingotItem(foods[i]));
         }
+        FabricCreativeTab.addToFoodAndDrinks(items);
     }
 }
