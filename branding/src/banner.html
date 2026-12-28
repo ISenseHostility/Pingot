@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: banner</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 512px; }
+  .title { position: absolute; left: 600px; top: 26px; }
+  .wordmark { font-size: 208px; --o: 8px; }
+  .tagline {
+    position: absolute; left: 608px; top: 254px;
+    font: 500 34px/1.3 'Pixelify Sans', sans-serif;
+    color: var(--cream);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 4px 4px 0 var(--ink), -4px 4px 0 var(--ink);
+  }
+  .tagline b { color: var(--gold-light); font-weight: 500; }
+  .chips { position: absolute; left: 608px; top: 366px; display: flex; gap: 16px; }
+  .chip { font-size: 22px; background: #3a1834; box-shadow: inset 0 4px 0 #71345d, 0 4px 0 var(--ink); }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back">Pingot</span>
+      <span class="front"><i class="pink">P</i><i class="gold">ingot</i></span>
+    </div>
+    <div class="tagline">Ingot? Pig? Yes.<br><b>Ingot? Pig? Cooked? Yes!</b></div>
+    <div class="chips"><span class="chip">Fabric</span><span class="chip">Forge</span><span class="chip">NeoForge</span></div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, heights, tree, rng, dither, bricks, floor, ready } = PX;
+  const W = 200, H = 64, SCALE = 8, GROUND = 55;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+
+  const inside = frame(c, W, H, 4, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+
+  // An arched doorway on the right, open to the pasture at sunset.
+  const door = { x0: 160, x1: 197, top: 12, r: 18.5 };
+  const mid = (door.x0 + door.x1 + 1) / 2;
+  const inDoor = (x, y, g = 0) => y < GROUND && x >= door.x0 - g && x <= door.x1 + g &&
+    (y >= door.top + door.r || Math.hypot(x + 0.5 - mid, y + 0.5 - (door.top + door.r)) <= door.r + 0.6 + g);
+  const wall = (x, y) => inner(x, y) && y < GROUND && !inDoor(x, y);
+
+  // The smithy wall: plum bricks, dark up in the rafters.
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!inside(x, y)) c.clearRect(x, y, 1, 1);
+  vGradient(c, 1, 1, W - 2, GROUND, [C.p0, C.p1, C.p2, C.p3, C.p3]);
+  // Bricks show where there's no text in front of them.
+  const quiet = (x, y) => x > 72 && x < 152 && y > 3 && y < 53;
+  bricks(c, 1, 1, W - 2, GROUND, (x, y) => ({
+    light: y < 14 ? C.p2 : C.p4, dark: y < 14 ? C.p0 : C.p2, joint: y < 14 ? C.p0 : y < 34 ? C.p1 : C.p2,
+  }), (x, y) => wall(x, y) && !quiet(x, y), { w: 12, h: 5, seed: 12 });
+
+  // Forge light on the wall behind the blast furnace.
+  const fire = { x: 45, y: 46 };
+  glow(c, fire.x, fire.y, 36, [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.9);
+  bricks(c, 10, 14, 66, GROUND - 14, { light: '#a8505a', dark: '#6b2f4a', joint: C.p2 },
+    (x, y) => wall(x, y) && Math.hypot(x - fire.x, (y - fire.y) / 0.9) < 27 && dither(x, y, 0.62, false, true), { w: 12, h: 5, seed: 12 });
+
+  // Rafters.
+  for (let x = 1; x < W - 1; x++) for (let y = 1; y < 5; y++) {
+    if (inner(x, y)) px(c, x, y, y === 4 ? C.ink : y === 1 ? '#5a3335' : (x * 3 + y * 7) % 17 === 0 ? '#2f1a20' : '#45262c');
+  }
+  // Two hams on hooks. Nobody tell the pig.
+  const hang = (x, len, cooked) => {
+    for (let y = 5; y < 5 + len; y++) px(c, x, y, y % 2 ? C.s4 : C.s3);
+    const chop = S.porkchop(cooked);
+    draw(c, chop, x - 8, 5 + len - 1);
+  };
+  hang(19, 3, false);
+
+  // Outside: sunset, hills, and pigs at pasture.
+  const sky = [C.sky0, C.sky1, C.sky2, C.sky3, C.sky4];
+  for (let y = 1; y < GROUND; y++) for (let x = door.x0; x <= door.x1; x++) {
+    if (!inDoor(x, y)) continue;
+    const f = Math.max(0, Math.min(0.999, (y - 12) / 32)) * (sky.length - 1), i = Math.floor(f);
+    px(c, x, y, dither(x, y, f - i, sky[i], sky[Math.min(i + 1, sky.length - 1)]));
+  }
+  const sun = { x: 187, y: 36, r: 6 };
+  for (let y = 26; y < 46; y++) for (let x = 178; x < 198; x++) {
+    if (inDoor(x, y) && Math.hypot(x + 0.5 - sun.x, y + 0.5 - sun.y) <= sun.r) px(c, x, y, y > 37 && y % 2 ? '#ffd58a' : '#fff3c4');
+  }
+  [[166, 22, 8], [180, 18, 7], [170, 30, 5]].forEach(([x, y, w]) => {
+    for (let i = 0; i < w; i++) { if (inDoor(x + i, y)) px(c, x + i, y, '#ffd9d0'); if (i > 1 && i < w - 1 && inDoor(x + i, y - 1)) px(c, x + i, y - 1, '#fff0e6'); }
+  });
+  const far = heights(W, 9, 42, 2, 1), near = heights(W, 23, 47, 1, 1);
+  for (let x = door.x0; x <= door.x1; x++) for (let y = 38; y < GROUND; y++) {
+    if (!inDoor(x, y)) continue;
+    if (y >= near[x]) px(c, x, y, y === near[x] ? C.leafLight : y < near[x] + 3 ? C.leaf : C.leafDark);
+    else if (y >= far[x]) px(c, x, y, y === far[x] ? '#c998a0' : C.hill);
+  }
+  tree(c, 167, 48, 6, { trunk: C.woodDark, trunkDark: C.woodDeep, leaf: C.leafDark, leafLight: C.leaf, leafDark: C.leafDeep }, 4);
+  const tiny = ['.....llll', 'pppppklkl', 'pppppldsl', 'dddddllll', 'd..d.d..d'];
+  const herdCols = { l: C.pinkLight, p: C.pink, d: C.pinkDark, s: C.pinkMid, k: C.ink };
+  const herd = (x0, y0, flip) => tiny.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch !== '.') px(c, x0 + (flip ? 8 - i : i), y0 + j, herdCols[ch]);
+  }));
+  herd(177, 46, false);
+  herd(186, 50, true);
+  // The door frame: stone blocks round the arch, lit by the evening outside.
+  for (let y = 1; y < GROUND; y++) for (let x = door.x0 - 5; x < W - 1; x++) {
+    if (!inner(x, y) || inDoor(x, y)) continue;
+    if (inDoor(x, y, 1)) px(c, x, y, C.ink);
+    else if (inDoor(x, y, 2)) px(c, x, y, '#ffc3a8');
+    else if (inDoor(x, y, 4)) px(c, x, y, (Math.floor(y / 5) + (x > mid ? 1 : 0)) % 2 ? C.p7 : C.p6);
+    else if (inDoor(x, y, 5)) px(c, x, y, C.p1);
+  }
+
+  // The stone floor, warm by the furnace and by the door.
+  floor(c, W, GROUND, H - 1, inner, (x) => Math.max(0, 1 - Math.abs(x - fire.x) / 34, x > 150 ? (x - 150) / 14 : 0));
+
+  // The pig, having second thoughts, next to the blast furnace.
+  draw(c, S.pig(), 1, GROUND - 20);
+  draw(c, S.blastFurnace(), 35, GROUND - 20);
+  // Sparks from the fire.
+  [[40, 30, C.flameHot], [47, 26, C.flame], [51, 31, C.flameHot], [44, 21, C.flame], [55, 24, C.ember], [38, 24, C.ember], [49, 17, C.flameHot]]
+    .forEach(([x, y, col]) => px(c, x, y, col));
+
+  // Pingots, stacked and ready.
+  [[142, 0, 'raw'], [143, 1, 'cooked']].forEach(([x, row, kind]) => {
+    const ingot = S.ingot(kind);
+    draw(c, ingot, x, GROUND - ingot.h + 1 - row * 6);
+  });
+  draw(c, S.ingot('raw'), 56, GROUND - 8);
+  draw(c, S.sparkle(C.pinkPale), 65, GROUND - 13);
+  draw(c, S.sparkle(C.goldLight), 151, GROUND - 20);
+
+  frame(c, W, H, 4, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

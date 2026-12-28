@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: section header</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 160px; }
+  .title { position: absolute; left: 200px; top: 26px; }
+  .wordmark { font-size: 100px; --o: 6px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back"></span>
+      <span class="front"><i class="cream"></i></span>
+    </div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, dither, draw, compose, S, frame, scaled, rng, bricks, ready, param } = PX;
+  const W = 200, H = 20, SCALE = 8;
+  const title = param('title', 'Section');
+  const iconName = param('icon', 'star');
+  document.querySelector('.back').textContent = title;
+  document.querySelector('.front i').textContent = title;
+
+  document.fonts.ready.then(() => {
+    const art = canvas(W, H);
+    const c = art.getContext('2d');
+    const inside = frame(c, W, H, 3, C.ink, null);
+    vGradient(c, 0, 0, W, H, [C.p4, C.p3, C.p2]);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 1 && x < W - 1 && y < H - 2;
+
+    // The forge slides in from the right: a brick wall over a bed of glowing coals.
+    const start = Math.ceil((200 + document.querySelector('.title').offsetWidth) / SCALE) + 8;
+    const fade = (x) => Math.min(1, (x - start) / 36);
+    const shown = (x, y) => x >= start && inner(x, y) && dither(x, y, fade(x), false, true);
+    for (let y = 2; y < H - 2; y++) for (let x = start; x < W - 1; x++) if (shown(x, y)) px(c, x, y, y < 7 ? C.p3 : C.p4);
+    bricks(c, start, 2, W - start, 11, (x, y) => ({ light: y < 7 ? C.p4 : C.p5, dark: C.p3, joint: y < 9 ? C.p1 : '#6b2f4a' }), shown,
+      { w: 11, h: 4, seed: title.length });
+    glow(c, (start + W) / 2 + 12, 21, 19, [C.p5, '#8f4048', '#b85a48', '#e08048'], (x, y) => shown(x, y) && y < 13, 0.75);
+    const rand = rng(title.length * 13 + 7);
+    const coals = Array.from({ length: W }, () => rand());
+    for (let x = start; x < W - 1; x++) {
+      const top = 13 + (coals[Math.floor(x / 3)] > 0.55 ? 1 : 0);
+      for (let y = top; y < H - 2; y++) {
+        if (!shown(x, y)) continue;
+        const r = rand();
+        px(c, x, y, y === top ? (r < 0.5 ? C.flameHot : C.flame) : r < 0.3 ? C.flame : r < 0.62 ? C.ember : r < 0.8 ? '#8a2a2a' : '#4a1a22');
+      }
+    }
+    // Sparks.
+    for (let k = 0; k < 9; k++) {
+      const x = start + 16 + Math.floor(rand() * Math.max(1, W - start - 56)), y = 4 + Math.floor(rand() * 7);
+      if (inner(x, y)) px(c, x, y, rand() < 0.5 ? C.flameHot : C.flame);
+    }
+    // One raw, one cooked, straight from the fire.
+    draw(c, S.ingot('raw'), W - 34, 7);
+    draw(c, S.ingot('cooked'), W - 19, 7);
+
+    // Bevel: light from above on the top edge, shadow at the bottom.
+    for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.p6); px(c, x, H - 2, C.p1); }
+
+    // Icon slot on the left.
+    const icons = {
+      pig: () => S.pigFace(),
+      star: () => S.star(),
+      furnace: () => S.blastFurnaceSmall(),
+      drumstick: () => S.drumstickBig(),
+      calendar: () => S.calendar(),
+      question: () => S.question(),
+      hammer: () => S.hammer(),
+      bubble: () => S.bubble(),
+      arrow: () => {
+        const a = S.arrow(), t = S.tray();
+        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+      },
+    };
+    const spr = icons[iconName]();
+    const slot = { x: 3, y: 1, w: 18, h: 18 };
+    glow(c, slot.x + slot.w / 2, slot.y + slot.h / 2, 11, [C.p4, C.p5, C.p6], (x, y) => inside(x, y) && y > 1 && y < H - 2);
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+
+    frame(c, W, H, 3, C.ink, null);
+    document.getElementById('art').prepend(scaled(art, SCALE));
+    ready();
+  });
+</script>
+</body>
+</html>

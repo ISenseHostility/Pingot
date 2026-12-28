@@ -1,0 +1,55 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
+plugins {
+    id 'net.darkhax.curseforgegradle'
+}
+
+// ./gradlew curseforge -Pmc=<target> uploads the target's jars to CurseForge. It needs an API token in the
+// CURSEFORGE_TOKEN environment variable (https://legacy.curseforge.com/account/api-tokens). Add -PcurseforgeDryRun to
+// see what would be uploaded without sending anything.
+def loaderName = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge'][project.name]
+def dryRun = project.hasProperty('curseforgeDryRun')
+
+// Only this version's part of CHANGELOG.md goes along with the files
+def changes = rootProject.file('CHANGELOG.md').text.split(/(?m)^## /)
+        .findAll { it.readLines()[0].trim() == project.version.toString() }
+        .collect { it.readLines().drop(1).join('\n').trim() }
+
+tasks.register('curseforge', TaskPublishCurseForge) {
+    group = 'publishing'
+    description = "Uploads the ${loaderName} jar for Minecraft ${minecraft_label} to CurseForge."
+
+    // The plugin wants some token, even for a dry run
+    apiToken = System.getenv('CURSEFORGE_TOKEN') ?: 'none'
+    debugMode = dryRun
+    doFirst {
+        if (!changes) {
+            throw new GradleException("CHANGELOG.md has nothing about ${project.version} yet. Add a '## ${project.version}' section first.")
+        }
+        if (!dryRun && !System.getenv('CURSEFORGE_TOKEN')) {
+            throw new GradleException('Set the CURSEFORGE_TOKEN environment variable to a CurseForge API token first.')
+        }
+    }
+}
+
+// The jar players use is made by a different task on every loader, so look it up once all plugins are applied
+afterEvaluate {
+    def releaseJar = tasks.findByName('remapJar') ?: tasks.findByName('reobfJar') ?: tasks.jar
+
+    tasks.named('curseforge') {
+        dependsOn('build')
+
+        def file = upload(curseforge_project_id, releaseJar)
+        file.displayName = "${mod_name} ${version} (${loaderName} ${minecraft_label})"
+        file.releaseType = 'release'
+        file.changelogType = 'markdown'
+        file.changelog = changes ? changes[0] : ''
+        file.addGameVersion(*curseforge_minecraft_versions.split(','))
+        file.addJavaVersion("Java ${java_version}")
+        file.addEnvironment('Client', 'Server')
+        file.addModLoader(*(project.name == 'forge' ? curseforge_forge_loaders.split(',') : [loaderName]))
+        if (project.name == 'fabric') {
+            file.addRequirement('fabric-api')
+        }
+    }
+}

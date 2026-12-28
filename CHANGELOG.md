@@ -1,0 +1,20 @@
+# CHANGELOG
+
+---
+
+## 2.0.0
+
+- 🧱 Pingot is back, on modern Minecraft: 1.20.1, 1.21.1, 26.1 to 26.1.2, 26.2, 26.3, 26.4 and 26.4.1. All of these are long-term support (**LTS**) versions.
+- 🌐 Besides Forge, it now runs on Fabric (with Fabric API) and NeoForge. On NeoForge for 1.20.1, use the Forge file.
+- 🐷 The same Pingot as before: food values, recipes, textures and item IDs haven't changed.
+- 📦 Recipe IDs moved from `pingot:` to `pingot_mod:`, the same as the items. If your data pack changes or removes a Pingot recipe, update the ID.
+- 🎨 New pixel-art logo and mod icon.
+- 📜 The license is now MIT instead of GPLv3. Modpacks are welcome to use Pingot, no need to ask.
+
+## 1.1.0
+
+- Forge version for Minecraft 1.17.1.
+
+## 1.0.0
+
+- First release, for Forge on Minecraft 1.16.5.

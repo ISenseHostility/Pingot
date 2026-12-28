@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: sprite sheet</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; padding: 24px; width: 1600px; background: #491f40; }
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+  // Every hand-made sprite at 8x, plus the mod icon: a quick way to review the art (not published).
+  const { S, spriteCanvas, icon, scaled, ready } = PX;
+  const art = document.getElementById('art');
+  const list = [
+    S.pigIngot('raw'), S.pigIngot('cooked'), S.ingot('raw'), S.ingot('cooked'), S.pig(), S.pig({ happy: true }),
+    S.blastFurnace(), S.furnace(), S.porkchop(), S.porkchop(true), S.drumstick(2), S.drumstick(1), S.drumstick(0),
+    S.campfire(), S.star(), S.sparkle(), S.arrow(), S.tray(), S.next(), S.question(), S.gear(15), S.bubble(),
+    S.hammer(), S.calendar(),
+  ];
+  list.forEach((s) => art.appendChild(spriteCanvas(s, 8)));
+  art.appendChild(scaled(icon(), 8));
+  ready();
+</script>
+</body>
+</html>

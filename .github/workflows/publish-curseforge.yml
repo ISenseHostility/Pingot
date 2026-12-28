@@ -1,0 +1,177 @@
+name: publish-curseforge
+# Builds Pingot for every Minecraft version and uploads the jars to CurseForge.
+# Needs a repository secret CURSEFORGE_TOKEN with an API token from https://legacy.curseforge.com/account/api-tokens.
+#
+# Runs when you push a tag like v2.0.0 (it has to match `version` in gradle.properties), or by hand from the Actions
+# tab, where you can leave out versions or loaders and do a dry run that uploads nothing.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: 'Minecraft version'
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - '1.20.1'
+          - '1.21.1'
+          - '26.1'
+          - '26.2'
+          - '26.3'
+          - '26.4'
+      fabric:
+        description: 'Fabric'
+        required: true
+        type: boolean
+        default: true
+      forge:
+        description: 'Forge'
+        required: true
+        type: boolean
+        default: true
+      neoforge:
+        description: 'NeoForge'
+        required: true
+        type: boolean
+        default: true
+      dry-run:
+        description: 'Dry run: build everything, but upload nothing (works without a token)'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-curseforge
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.matrix.outputs.targets }}
+      uploads: ${{ steps.matrix.outputs.uploads }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(sed -n 's/^version=//p' gradle.properties)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but gradle.properties says version=$version."
+            exit 1
+          fi
+      - name: Check the CurseForge token
+        if: ${{ !inputs.dry-run }}
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if [ -z "$CURSEFORGE_TOKEN" ]; then
+            echo "::error::Add a repository secret called CURSEFORGE_TOKEN with your CurseForge API token first."
+            exit 1
+          fi
+          status="$(curl -s --retry 3 -o /dev/null -w '%{http_code}' -H "X-Api-Token: $CURSEFORGE_TOKEN" https://legacy.curseforge.com/api/game/versions || true)"
+          if [ "$status" = 401 ] || [ "$status" = 403 ]; then
+            echo "::error::CurseForge doesn't accept the token in CURSEFORGE_TOKEN (HTTP $status)."
+            exit 1
+          fi
+      - name: Prepare matrix
+        id: matrix
+        env:
+          MINECRAFT: ${{ inputs.minecraft || 'all' }}
+          LOADERS: >-
+            ${{ (github.event_name == 'push' || inputs.fabric) && 'fabric' || '' }}
+            ${{ (github.event_name == 'push' || inputs.forge) && 'forge' || '' }}
+            ${{ (github.event_name == 'push' || inputs.neoforge) && 'neoforge' || '' }}
+        run: |
+          targets=()
+          uploads=()
+          for file in $(ls versions/*.properties | sort -V); do
+            target="$(basename "$file" .properties)"
+            [ "$MINECRAFT" = all ] || [ "$MINECRAFT" = "$target" ] || continue
+            targets+=("\"$target\"")
+            for loader in $LOADERS; do
+              # NeoForge for 1.20.1 runs the Forge jar, so there is no separate one
+              if [ "$loader" = neoforge ] && ! grep -q '^neoforge_version=' "$file"; then continue; fi
+              uploads+=("{\"minecraft\":\"$target\",\"loader\":\"$loader\"}")
+            done
+          done
+          if [ ${#uploads[@]} = 0 ]; then
+            echo "::error::There is nothing to upload for this choice of version and loaders."
+            exit 1
+          fi
+          join() { local IFS=,; echo "[$*]"; }
+          echo "targets=$(join "${targets[@]}")" >> "$GITHUB_OUTPUT"
+          echo "uploads=$(join "${uploads[@]}")" >> "$GITHUB_OUTPUT"
+
+  # Nothing is uploaded unless every version builds
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        minecraft: ${{ fromJson(needs.prepare.outputs.targets) }}
+    name: build (${{ matrix.minecraft }})
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v5
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: temurin
+          cache: gradle
+          # One cache per Minecraft version, which the upload jobs then use
+          cache-dependency-path: |
+            **/*.gradle
+            gradle/wrapper/gradle-wrapper.properties
+            versions/${{ matrix.minecraft }}.properties
+      - name: Build
+        run: ./gradlew build -Pmc=${{ matrix.minecraft }}
+      - name: Keep the jars
+        uses: actions/upload-artifact@v6
+        with:
+          name: pingot-${{ matrix.minecraft }}
+          path: |
+            */build/libs/pingot-*.jar
+            !common/build/libs/*
+            !*/build/libs/*-sources.jar
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    strategy:
+      # One upload each, so "Re-run failed jobs" never uploads a file twice
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.uploads) }}
+      fail-fast: false
+      max-parallel: 4
+    name: publish (${{ matrix.minecraft }}, ${{ matrix.loader }})
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: temurin
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle
+            gradle/wrapper/gradle-wrapper.properties
+            versions/${{ matrix.minecraft }}.properties
+      - name: Publish to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry-run && '-PcurseforgeDryRun' || '' }}
+        run: ./gradlew :${{ matrix.loader }}:curseforge -Pmc=${{ matrix.minecraft }} $DRY_RUN

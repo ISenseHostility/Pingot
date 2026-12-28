@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "pingot_mod:pingot"
+  },
+  "result": {
+    "id": "pingot_mod:cooked_pingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}

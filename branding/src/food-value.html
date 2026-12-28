@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: food value</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 544px; }
+  .name, .sat {
+    position: absolute; white-space: nowrap;
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink),
+      4px 4px 0 var(--ink), -4px 4px 0 var(--ink), 0 8px 0 var(--ink);
+  }
+  .name { font: 56px/1 'Jersey 10', sans-serif; color: var(--cream); left: 232px; }
+  .sat { font: 56px/1 'Jersey 10', sans-serif; color: var(--gold-light); right: 72px; }
+  .head { position: absolute; top: 24px; font: 700 16px/1 'Silkscreen', monospace; letter-spacing: 2px; color: var(--pink-light); }
+</style>
+</head>
+<body>
+<div id="art"><div class="layer" id="labels">
+  <span class="head" style="left: 232px">Food</span>
+  <span class="head" style="left: 688px">Hunger</span>
+  <span class="head" style="right: 72px">Saturation</span>
+</div></div>
+<script>
+  // Hunger points and saturation of the pingots next to the porkchops they're made from.
+  const { C, canvas, px, vGradient, draw, outline, S, frame, scaled, textures, ready } = PX;
+  const SCALE = 8, W = 200, H = 68, ROW = 15, Y0 = 6;
+
+  textures(['item/pingot', 'item/cooked_pingot']).then((tex) => {
+    const rows = [
+      ['Porkchop', S.porkchop(), 3, 1.8],
+      ['Pingot', outline(tex['item/pingot']), 5, 6],
+      ['Cooked Porkchop', S.porkchop(true), 8, 12.8],
+      ['Cooked Pingot', outline(tex['item/cooked_pingot']), 9, 28.8],
+    ];
+    const art = canvas(W, H);
+    const c = art.getContext('2d');
+    vGradient(c, 0, 0, W, H, [C.p4, C.p3, C.p3, C.p2]);
+    frame(c, W, H, 4, C.ink, null);
+    for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.p6); px(c, x, H - 2, C.p1); }
+
+    rows.forEach(([name, icon, hunger, saturation], i) => {
+      const y = Y0 + i * ROW;
+      // Every other row a little darker, and the pingots on a warm strip.
+      const own = name.includes('Pingot');
+      for (let x = 5; x < W - 5; x++) for (let j = 0; j < ROW - 1; j++) {
+        px(c, x, y + j, own ? (j === 0 ? '#8a3f5e' : j === ROW - 2 ? '#4a1c3c' : '#662c50') : (j === 0 ? C.p4 : j === ROW - 2 ? C.p1 : C.p2));
+      }
+      draw(c, icon, 9 + Math.floor((18 - icon.w) / 2), y + Math.floor((ROW - icon.h) / 2));
+      for (let k = 0; k < 10; k++) draw(c, S.drumstick(hunger >= (k + 1) * 2 ? 2 : hunger === k * 2 + 1 ? 1 : 0), 85 + k * 9, y + 3);
+      const label = document.createElement('div');
+      label.className = 'name';
+      label.style.top = (y * SCALE + 26) + 'px';
+      label.textContent = name;
+      const sat = document.createElement('div');
+      sat.className = 'sat';
+      sat.style.top = label.style.top;
+      sat.textContent = saturation;
+      document.getElementById('labels').append(label, sat);
+    });
+
+    frame(c, W, H, 4, C.ink, null);
+    document.getElementById('art').prepend(scaled(art, SCALE));
+    ready();
+  }).catch((e) => console.error(e.message));
+</script>
+</body>
+</html>

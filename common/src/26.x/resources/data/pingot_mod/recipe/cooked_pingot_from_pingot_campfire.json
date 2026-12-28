@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "pingot_mod:pingot",
+  "result": {
+    "id": "pingot_mod:cooked_pingot"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

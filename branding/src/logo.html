@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: logo</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { display: flex; align-items: center; gap: 40px; padding: 16px 24px 28px 16px; }
+  .wordmark { font-size: 200px; --o: 10px; margin-top: -14px; }
+  /* Closes the 2 px hole the outline leaves inside the o at this size */
+  .wordmark .back { filter: drop-shadow(0 2px 0 var(--ink)); }
+</style>
+</head>
+<body>
+<div id="art">
+  <div id="icon"></div>
+  <div class="wordmark">
+    <span class="back">Pingot</span>
+    <span class="front"><i class="pink">P</i><i class="gold">ingot</i></span>
+  </div>
+</div>
+<script>
+  document.getElementById('icon').appendChild(PX.scaled(PX.icon(), 8));
+  PX.ready();
+</script>
+</body>
+</html>

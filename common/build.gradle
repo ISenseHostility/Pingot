@@ -1,0 +1,33 @@
+plugins {
+    id 'multiloader-common'
+}
+
+// Vanilla-only (no loader) Minecraft with Mojang's names for the shared code
+if (minecraft_version == '1.20.1') {
+    apply plugin: 'net.neoforged.moddev.legacyforge'
+    legacyForge {
+        mcpVersion = minecraft_version
+    }
+} else {
+    apply plugin: 'net.neoforged.moddev'
+    neoForge {
+        neoFormVersion = neo_form_version
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+// Every source folder (src/main plus the target's overlays) is handed to the loader projects
+artifacts {
+    sourceSets.main.java.srcDirs.findAll { it.exists() }.each { commonJava it }
+    sourceSets.main.resources.srcDirs.findAll { it.exists() }.each { commonResources it }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pingot: footer</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 208px; }
+  .center { position: absolute; left: 0; width: 1600px; top: 24px; text-align: center; }
+  .wordmark { font-size: 100px; --o: 6px; }
+  .sub {
+    position: absolute; left: 0; width: 1600px; top: 134px; text-align: center;
+    font: 500 28px/1 'Pixelify Sans', sans-serif; color: var(--cream-dim);
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink);
+  }
+  .sub b { color: var(--pink-light); font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="center"><div class="wordmark">
+      <span class="back">Bacon appetit</span>
+      <span class="front"><i class="pink">Bacon</i> <i class="gold">appetit</i></span>
+    </div></div>
+    <div class="sub">Worth its weight in <b>pork</b>.</div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, bricks, floor, ready } = PX;
+  const W = 200, H = 26, SCALE = 8, GROUND = 23;
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  const inside = frame(c, W, H, 3, C.ink, null);
+  const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+  const wall = (x, y) => inner(x, y) && y < GROUND;
+  vGradient(c, 0, 0, W, H, [C.p1, C.p2, C.p3, C.p4]);
+  bricks(c, 1, 1, W - 2, GROUND - 1, { light: C.p4, dark: C.p1, joint: C.p1 }, (x, y) => wall(x, y) && (x < 48 || x > 152), { seed: 21 });
+  glow(c, 180, 17, 26, [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.8);
+  floor(c, W, GROUND, H - 1, inner, (x) => Math.max(0, 1 - Math.abs(x - 180) / 24));
+  draw(c, S.campfire(), 172, GROUND - 14);
+  [[180, 6, C.flameHot], [184, 3, C.flame], [176, 4, C.ember]].forEach(([x, y, col]) => px(c, x, y, col));
+  draw(c, S.ingot('cooked'), 158, GROUND - 8);
+  draw(c, S.pig({ happy: true }), 6, GROUND - 20);
+  frame(c, W, H, 3, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>
