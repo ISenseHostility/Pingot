@@ -34,6 +34,8 @@ That's the whole mod: two foods, five recipes and nothing to configure. It was i
 - **🔥 Cook it your way:** a furnace, smoker or campfire all turn a Pingot into a Cooked Pingot.
 - **⏩ A shortcut:** already cooked your porkchops? Blast a cooked one and you get a Cooked Pingot right away.
 - **🐺 Wolves approve:** both count as meat, so you can feed them to your dogs.
+- **🥩 Works with other mods:** on 1.21.1 and newer, recipes that take any raw or cooked meat through the `c:foods/raw_meat` and `c:foods/cooked_meat` tags also take Pingots.
+- **🗣️ In your language:** English, Dutch, French, German, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish (Spain and Mexico).
 - **📦 Easy on modpacks:** ordinary data pack recipes, no config and no changes to the world. Fabric needs Fabric API, Forge and NeoForge need nothing else.
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge on every [supported version](#supported-versions), all from one codebase.
 
@@ -154,7 +156,7 @@ Once `build-all.sh` is done, test the jars on real servers, one for every Minecr
 python3 tools/server_test.py
 ```
 
-It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values, the item tags, the translations and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
 
 **Project layout**
 
@@ -168,6 +170,7 @@ It installs the servers in `build/server-test`, cooks every recipe on them, and 
 | [`tools/server_test.py`](tools/server_test.py) | Tests the finished jars on real servers |
 | [`branding/`](branding) | Logo, banner, diagrams, headers and badges, rendered from code |
 | [`curseforge.html`](curseforge.html) | The description of the CurseForge page |
+| [`releases.json`](releases.json) | Which versions are on CurseForge, with the file IDs |
 
 **Publishing**
 

@@ -2,6 +2,12 @@
 
 ---
 
+## 2.0.1
+
+- 🗣️ Pingot now speaks more than English: Dutch, French, German, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish (Spain and Mexico). Is something off in your language? Open an issue.
+- 🐖 In the creative inventory, both Pingots now sit right behind the cooked porkchop in the Food & Drinks tab, instead of at the very end.
+- 🥩 Pingots now count as raw meat and Cooked Pingots as cooked meat for other mods too, through the shared `c:foods/raw_meat` and `c:foods/cooked_meat` item tags. This is for 1.21.1 and newer, because 1.20.1 doesn't have these tags.
+
 ## 2.0.0
 
 - 🧱 Pingot is back, on modern Minecraft: 1.20.1, 1.21.1, 26.1 to 26.1.2, 26.2, 26.3, 26.4 and 26.4.1. All of these are long-term support (**LTS**) versions.
