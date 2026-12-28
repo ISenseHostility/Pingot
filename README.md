@@ -146,6 +146,16 @@ The first Forge build of each version takes several minutes, because ForgeGradle
 
 To try a change in the game, run `./gradlew :fabric:runClient`, or swap `fabric` for `forge` or `neoforge`.
 
+**Testing**
+
+Once `build-all.sh` is done, test the jars on real servers, one for every Minecraft version and loader:
+
+```bash
+python3 tools/server_test.py
+```
+
+It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+
 **Project layout**
 
 | Path | What's in it |
@@ -155,6 +165,7 @@ To try a change in the game, run `./gradlew :fabric:runClient`, or swap `fabric`
 | [`versions/`](versions) | One file per Minecraft target, with its loader versions and pack formats |
 | `*/src/main/` | Code and resources for every Minecraft version |
 | `*/src/<version>/` | Code and resources for some versions only. `overlays` in `versions/<target>.properties` lists the folders a target uses |
+| [`tools/server_test.py`](tools/server_test.py) | Tests the finished jars on real servers |
 | [`branding/`](branding) | Logo, banner, diagrams, headers and badges, rendered from code |
 | [`curseforge.html`](curseforge.html) | The description of the CurseForge page |
 
