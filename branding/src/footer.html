@@ -28,24 +28,23 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, bricks, floor, ready } = PX;
+  const { C, vGradient, glow, draw, S, frame, bricks, floor, sway, during, flicker, glint, sparks, show } = PX;
   const W = 200, H = 26, SCALE = 8, GROUND = 23;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
+  show(W, H, SCALE, (c) => {
   const inside = frame(c, W, H, 3, C.ink, null);
   const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
   const wall = (x, y) => inner(x, y) && y < GROUND;
   vGradient(c, 0, 0, W, H, [C.p1, C.p2, C.p3, C.p4]);
   bricks(c, 1, 1, W - 2, GROUND - 1, { light: C.p4, dark: C.p1, joint: C.p1 }, (x, y) => wall(x, y) && (x < 48 || x > 152), { seed: 21 });
-  glow(c, 180, 17, 26, [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.8);
+  glow(c, 180, 17, 26 + 0.9 * flicker(), [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.8);
   floor(c, W, GROUND, H - 1, inner, (x) => Math.max(0, 1 - Math.abs(x - 180) / 24));
   draw(c, S.campfire(), 172, GROUND - 14);
-  [[180, 6, C.flameHot], [184, 3, C.flame], [176, 4, C.ember]].forEach(([x, y, col]) => px(c, x, y, col));
-  draw(c, S.ingot('cooked'), 158, GROUND - 8);
-  draw(c, S.pig({ happy: true }), 6, GROUND - 20);
+  sparks(c, [[180, 6, C.flameHot], [184, 3, C.flame], [176, 4, C.ember]], 9, 0, 2, inner);
+  draw(c, glint(S.ingot('cooked'), during(0.4, 0.25)), 158, GROUND - 8);
+  // The pig hums along: it nods and wags its tail.
+  draw(c, S.pig({ happy: true, nod: sway() > 0.5, wag: sway(2) < -0.5 }), 6, GROUND - 20);
   frame(c, W, H, 3, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+  }, 48);
 </script>
 </body>
 </html>

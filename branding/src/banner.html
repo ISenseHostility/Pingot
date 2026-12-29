@@ -32,11 +32,12 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, S, frame, scaled, heights, tree, rng, dither, bricks, floor, ready } = PX;
+  const {
+    C, px, vGradient, glow, draw, S, frame, heights, tree, dither, bricks, floor, twinkle,
+    clock, sway, during, flicker, glint, sparks, show,
+  } = PX;
   const W = 200, H = 64, SCALE = 8, GROUND = 55;
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
-
+  show(W, H, SCALE, (c) => {
   const inside = frame(c, W, H, 4, C.ink, null);
   const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
@@ -58,7 +59,7 @@
 
   // Forge light on the wall behind the blast furnace.
   const fire = { x: 45, y: 46 };
-  glow(c, fire.x, fire.y, 36, [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.9);
+  glow(c, fire.x, fire.y, 36 + 1.1 * flicker(), [C.p4, '#6b2f4a', '#8f4048', '#b85a48', '#e08048'], wall, 0.9);
   bricks(c, 10, 14, 66, GROUND - 14, { light: '#a8505a', dark: '#6b2f4a', joint: C.p2 },
     (x, y) => wall(x, y) && Math.hypot(x - fire.x, (y - fire.y) / 0.9) < 27 && dither(x, y, 0.62, false, true), { w: 12, h: 5, seed: 12 });
 
@@ -68,9 +69,10 @@
   }
   // Two hams on hooks. Nobody tell the pig.
   const hang = (x, len, cooked) => {
-    for (let y = 5; y < 5 + len; y++) px(c, x, y, y % 2 ? C.s4 : C.s3);
+    const swing = 1.4 * sway(0.5); // to and fro, the ham the furthest
+    for (let y = 5; y < 5 + len; y++) px(c, x + Math.round(swing * (y - 5) / len), y, y % 2 ? C.s4 : C.s3);
     const chop = S.porkchop(cooked);
-    draw(c, chop, x - 8, 5 + len - 1);
+    draw(c, chop, x - 8 + Math.round(swing), 5 + len - 1);
   };
   hang(19, 3, false);
 
@@ -85,7 +87,8 @@
   for (let y = 26; y < 46; y++) for (let x = 178; x < 198; x++) {
     if (inDoor(x, y) && Math.hypot(x + 0.5 - sun.x, y + 0.5 - sun.y) <= sun.r) px(c, x, y, y > 37 && y % 2 ? '#ffd58a' : '#fff3c4');
   }
-  [[166, 22, 8], [180, 18, 7], [170, 30, 5]].forEach(([x, y, w]) => {
+  const drift = Math.round(2.2 * sway(0.5));
+  [[166 + drift, 22, 8], [180 + drift, 18, 7], [170 - Math.round(1.2 * sway(0.5)), 30, 5]].forEach(([x, y, w]) => {
     for (let i = 0; i < w; i++) { if (inDoor(x + i, y)) px(c, x + i, y, '#ffd9d0'); if (i > 1 && i < w - 1 && inDoor(x + i, y - 1)) px(c, x + i, y - 1, '#fff0e6'); }
   });
   const far = heights(W, 9, 42, 2, 1), near = heights(W, 23, 47, 1, 1);
@@ -94,14 +97,16 @@
     if (y >= near[x]) px(c, x, y, y === near[x] ? C.leafLight : y < near[x] + 3 ? C.leaf : C.leafDark);
     else if (y >= far[x]) px(c, x, y, y === far[x] ? '#c998a0' : C.hill);
   }
-  tree(c, 167, 48, 6, { trunk: C.woodDark, trunkDark: C.woodDeep, leaf: C.leafDark, leafLight: C.leaf, leafDark: C.leafDeep }, 4);
+  tree(c, 167, 48, 6, { trunk: C.woodDark, trunkDark: C.woodDeep, leaf: C.leafDark, leafLight: C.leaf, leafDark: C.leafDeep }, 4, Math.round(0.7 * sway(0.5)));
   const tiny = ['.....llll', 'pppppklkl', 'pppppldsl', 'dddddllll', 'd..d.d..d'];
   const herdCols = { l: C.pinkLight, p: C.pink, d: C.pinkDark, s: C.pinkMid, k: C.ink };
-  const herd = (x0, y0, flip) => tiny.forEach((r, j) => [...r].forEach((ch, i) => {
-    if (ch !== '.') px(c, x0 + (flip ? 8 - i : i), y0 + j, herdCols[ch]);
+  // They nibble at the grass, and one of them hops for joy.
+  const herd = (x0, y0, flip, bite) => tiny.forEach((r, j) => [...r].forEach((ch, i) => {
+    if (ch !== '.') px(c, x0 + (flip ? 8 - i : i), y0 + j + (bite && i > 4 && j < 4 ? 1 : 0), herdCols[ch]);
   }));
-  herd(177, 46, false);
-  herd(186, 50, true);
+  const t = clock.at, hop = Math.round(2 * Math.sin(Math.PI * during(0.62, 0.12)));
+  herd(177, 46 - hop, false, t > 7 && t < 22 && t % 6 < 3);
+  herd(186, 50, true, t > 19 && t < 43 && t % 8 < 4);
   // The door frame: stone blocks round the arch, lit by the evening outside.
   for (let y = 1; y < GROUND; y++) for (let x = door.x0 - 5; x < W - 1; x++) {
     if (!inner(x, y) || inDoor(x, y)) continue;
@@ -115,24 +120,28 @@
   floor(c, W, GROUND, H - 1, inner, (x) => Math.max(0, 1 - Math.abs(x - fire.x) / 34, x > 150 ? (x - 150) / 14 : 0));
 
   // The pig, having second thoughts, next to the blast furnace.
-  draw(c, S.pig(), 1, GROUND - 20);
+  const pig = {
+    happy: (t > 9 && t < 13) || (t > 39 && t < 42), aside: t > 12 && t < 31, sniff: [17, 18, 21, 22].includes(t),
+    nod: sway() < -0.5, wag: sway(2) > 0.5,
+  };
+  draw(c, S.pig(pig), 1, GROUND - 20);
   draw(c, S.blastFurnace(), 35, GROUND - 20);
   // Sparks from the fire.
-  [[40, 30, C.flameHot], [47, 26, C.flame], [51, 31, C.flameHot], [44, 21, C.flame], [55, 24, C.ember], [38, 24, C.ember], [49, 17, C.flameHot]]
-    .forEach(([x, y, col]) => px(c, x, y, col));
+  sparks(c, [
+    [40, 30, C.flameHot], [47, 26, C.flame], [51, 31, C.flameHot], [44, 21, C.flame], [55, 24, C.ember], [38, 24, C.ember], [49, 17, C.flameHot],
+  ], 34, 9);
 
   // Pingots, stacked and ready.
   [[142, 0, 'raw'], [143, 1, 'cooked']].forEach(([x, row, kind]) => {
-    const ingot = S.ingot(kind);
+    const ingot = glint(S.ingot(kind), during(0.5 + row * 0.12, 0.2));
     draw(c, ingot, x, GROUND - ingot.h + 1 - row * 6);
   });
-  draw(c, S.ingot('raw'), 56, GROUND - 8);
-  draw(c, S.sparkle(C.pinkPale), 65, GROUND - 13);
-  draw(c, S.sparkle(C.goldLight), 151, GROUND - 20);
+  draw(c, glint(S.ingot('raw'), during(0.2, 0.2)), 56, GROUND - 8);
+  twinkle(c, S.sparkle(C.pinkPale), 65, GROUND - 13, t);
+  twinkle(c, S.sparkle(C.goldLight), 151, GROUND - 20, t, 0.5);
 
   frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
+  }, 48);
 </script>
 </body>
 </html>

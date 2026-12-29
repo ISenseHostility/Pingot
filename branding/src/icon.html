@@ -9,9 +9,8 @@
 <body>
 <div id="art"></div>
 <script>
-  const { icon, scaled, ready, param } = PX;
-  document.getElementById('art').appendChild(scaled(icon(+param('frame', 0)), +param('scale', 16)));
-  ready();
+  const { icon, clock, show, param } = PX;
+  show(32, 32, +param('scale', 16), (c) => c.drawImage(icon(clock.at), 0, 0), 24);
 </script>
 </body>
 </html>
