@@ -21,16 +21,17 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, dither, draw, compose, S, frame, scaled, rng, bricks, ready, param } = PX;
+  const {
+    C, px, vGradient, glow, dither, draw, compose, S, frame, rng, bricks,
+    clock, sway, loop, during, flicker, coal, glint, sparks, show, param,
+  } = PX;
   const W = 200, H = 20, SCALE = 8;
   const title = param('title', 'Section');
   const iconName = param('icon', 'star');
   document.querySelector('.back').textContent = title;
   document.querySelector('.front i').textContent = title;
 
-  document.fonts.ready.then(() => {
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  document.fonts.ready.then(() => show(W, H, SCALE, (c) => {
     const inside = frame(c, W, H, 3, C.ink, null);
     vGradient(c, 0, 0, W, H, [C.p4, C.p3, C.p2]);
     const inner = (x, y) => inside(x, y) && x > 0 && y > 1 && x < W - 1 && y < H - 2;
@@ -42,7 +43,7 @@
     for (let y = 2; y < H - 2; y++) for (let x = start; x < W - 1; x++) if (shown(x, y)) px(c, x, y, y < 7 ? C.p3 : C.p4);
     bricks(c, start, 2, W - start, 11, (x, y) => ({ light: y < 7 ? C.p4 : C.p5, dark: C.p3, joint: y < 9 ? C.p1 : '#6b2f4a' }), shown,
       { w: 11, h: 4, seed: title.length });
-    glow(c, (start + W) / 2 + 12, 21, 19, [C.p5, '#8f4048', '#b85a48', '#e08048'], (x, y) => shown(x, y) && y < 13, 0.75);
+    glow(c, (start + W) / 2 + 12, 21, 19 + 0.7 * flicker(), [C.p5, '#8f4048', '#b85a48', '#e08048'], (x, y) => shown(x, y) && y < 13, 0.75);
     const rand = rng(title.length * 13 + 7);
     const coals = Array.from({ length: W }, () => rand());
     for (let x = start; x < W - 1; x++) {
@@ -50,45 +51,56 @@
       for (let y = top; y < H - 2; y++) {
         if (!shown(x, y)) continue;
         const r = rand();
-        px(c, x, y, y === top ? (r < 0.5 ? C.flameHot : C.flame) : r < 0.3 ? C.flame : r < 0.62 ? C.ember : r < 0.8 ? '#8a2a2a' : '#4a1a22');
+        const color = y === top ? (r < 0.5 ? C.flameHot : C.flame) : r < 0.3 ? C.flame : r < 0.62 ? C.ember : r < 0.8 ? '#8a2a2a' : '#4a1a22';
+        px(c, x, y, coal(color, x, y));
       }
     }
-    // Sparks.
+    // Sparks, on their way up from the coals.
+    const flying = [];
     for (let k = 0; k < 9; k++) {
       const x = start + 16 + Math.floor(rand() * Math.max(1, W - start - 56)), y = 4 + Math.floor(rand() * 7);
-      if (inner(x, y)) px(c, x, y, rand() < 0.5 ? C.flameHot : C.flame);
+      if (inner(x, y)) flying.push([x, y, rand() < 0.5 ? C.flameHot : C.flame]);
     }
+    sparks(c, flying, 12, 2, 1, inner);
     // One raw, one cooked, straight from the fire.
-    draw(c, S.ingot('raw'), W - 34, 7);
-    draw(c, S.ingot('cooked'), W - 19, 7);
+    draw(c, glint(S.ingot('raw'), during(0.35, 0.4)), W - 34, 7);
+    draw(c, glint(S.ingot('cooked'), during(0.55, 0.4)), W - 19, 7);
 
     // Bevel: light from above on the top edge, shadow at the bottom.
     for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.p6); px(c, x, H - 2, C.p1); }
 
-    // Icon slot on the left.
+    // Icon slot on the left. Every icon moves a little.
+    const bob = Math.round(0.8 * sway());
     const icons = {
-      pig: () => S.pigFace(),
-      star: () => S.star(),
+      pig: () => S.pigFace({ happy: clock.at > 13 && clock.at < 17, sniff: [4, 5, 8, 9].includes(clock.at) }),
+      star: () => {
+        // Twinkles in two corners.
+        const shine = sway(), dot = (color) => ({ w: 1, h: 1, data: [[color]] }), parts = [[S.star(), 2, 2]];
+        [[2, 3], [12, 11]].forEach(([x, y]) => {
+          if (shine > 0.75) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => parts.push([dot(C.goldLight), x + i, y + j]));
+          if (shine > 0.3) parts.push([dot(C.white), x, y]);
+        });
+        return compose(15, 15, parts);
+      },
       furnace: () => S.blastFurnaceSmall(),
-      drumstick: () => S.drumstickBig(),
-      calendar: () => S.calendar(),
+      drumstick: () => S.drumstickBig([0, 0, 1, 1, 2, 2, 3, 3, 3, 0, 0, 0][Math.floor(clock.at / 2)]),
+      calendar: () => S.calendar(loop() < 0.25 ? 8 : Math.floor((loop() - 0.4) * 24)),
       question: () => S.question(),
       hammer: () => S.hammer(),
-      bubble: () => S.bubble(),
+      bubble: () => S.bubble([3, 0, 1, 2][Math.floor(loop() * 4)]),
       arrow: () => {
         const a = S.arrow(), t = S.tray();
-        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, bob]]);
       },
     };
     const spr = icons[iconName]();
     const slot = { x: 3, y: 1, w: 18, h: 18 };
     glow(c, slot.x + slot.w / 2, slot.y + slot.h / 2, 11, [C.p4, C.p5, C.p6], (x, y) => inside(x, y) && y > 1 && y < H - 2);
-    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+    const down = { question: bob, hammer: sway(2) > 0.6 ? 1 : 0 }[iconName] || 0;
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2) + down);
 
     frame(c, W, H, 3, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
-  });
+  }, 24));
 </script>
 </body>
 </html>

@@ -23,31 +23,32 @@
 <body>
 <div id="art"><div class="layer" id="labels"></div></div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, outline, bevel, S, frame, scaled, textures, ready, param } = PX;
+  const { C, px, vGradient, glow, draw, outline, bevel, S, frame, textures, during, flicker, glint, show, param } = PX;
   const SCALE = 8, W = 200, H = 48, CARD = 28, GAP = 10, Y0 = 4, CH = 26;
 
   textures(['item/pingot', 'item/cooked_pingot']).then((tex) => {
     const raw = outline(tex['item/pingot']), cooked = outline(tex['item/cooked_pingot']);
+    // What goes in and what comes out hops and shines, one after the other. The fires just burn.
+    const hop = (spr, from) => [glint(spr, during(from, 0.25)), 0, -Math.round(2 * Math.sin(Math.PI * during(from, 0.14)))];
     const ROWS = {
       steps: [
-        { title: 'Porkchop', detail: 'Ask a pig nicely', icons: [[S.porkchop(), 0, 0]] },
-        { title: 'Blast Furnace', detail: 'Takes 5 seconds', icons: [[S.blastFurnace(), 0, 0]], hot: true },
-        { title: 'Pingot', detail: 'Restores 5 hunger', icons: [[raw, 0, 0]] },
-        { title: 'Cook it', detail: 'Furnace, smoker, campfire', icons: [[S.furnace(), -3, -2], [S.campfire(), 4, 5]], hot: true },
-        { title: 'Cooked Pingot', detail: 'Restores 9 hunger', icons: [[cooked, 0, 0]] },
+        { title: 'Porkchop', detail: 'Ask a pig nicely', icons: () => [hop(S.porkchop(), 0.05)] },
+        { title: 'Blast Furnace', detail: 'Takes 5 seconds', icons: () => [[S.blastFurnace(), 0, 0]], hot: true },
+        { title: 'Pingot', detail: 'Restores 5 hunger', icons: () => [hop(raw, 0.35)] },
+        { title: 'Cook it', detail: 'Furnace, smoker, campfire', icons: () => [[S.furnace(), -3, -2], [S.campfire(), 4, 5]], hot: true },
+        { title: 'Cooked Pingot', detail: 'Restores 9 hunger', icons: () => [hop(cooked, 0.7)] },
       ],
       shortcut: [
-        { title: 'Cooked Porkchop', detail: 'Already had lunch?', icons: [[S.porkchop(true), 0, 0]] },
-        { title: 'Blast Furnace', detail: 'Takes 5 seconds', icons: [[S.blastFurnace(), 0, 0]], hot: true },
-        { title: 'Cooked Pingot', detail: 'Skips the raw one', icons: [[cooked, 0, 0]] },
+        { title: 'Cooked Porkchop', detail: 'Already had lunch?', icons: () => [hop(S.porkchop(true), 0.1)] },
+        { title: 'Blast Furnace', detail: 'Takes 5 seconds', icons: () => [[S.blastFurnace(), 0, 0]], hot: true },
+        { title: 'Cooked Pingot', detail: 'Skips the raw one', icons: () => [hop(cooked, 0.55)] },
       ],
     };
     const steps = ROWS[param('row', 'steps')];
     const gap = steps.length > 3 ? GAP : 22;
     const X0 = Math.round((W - steps.length * CARD - (steps.length - 1) * gap) / 2);
 
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+    show(W, H, SCALE, (c) => {
     vGradient(c, 0, 0, W, H, [C.p4, C.p3, C.p3, C.p2]);
     frame(c, W, H, 4, C.ink, null);
     for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.p6); px(c, x, H - 2, C.p1); }
@@ -57,9 +58,9 @@
       // A card with a lit top edge, glowing a little behind its items.
       draw(c, bevel(CARD - 2, CH - 2, () => true, { fill: C.p2, light: C.p5, dark: C.p1, outline: C.ink }), x0, Y0);
       const cx = x0 + CARD / 2, cy = Y0 + CH / 2;
-      glow(c, cx, cy + 1, 13, step.hot ? [C.p3, '#6b2f4a', '#8f4048', '#b85a48'] : [C.p2, C.p3, C.p4, C.p5],
+      glow(c, cx, cy + 1, 13 + (step.hot ? 0.8 * flicker() : 0), step.hot ? [C.p3, '#6b2f4a', '#8f4048', '#b85a48'] : [C.p2, C.p3, C.p4, C.p5],
         (x, y) => x > x0 + 1 && x < x0 + CARD - 2 && y > Y0 + 1 && y < Y0 + CH - 2);
-      step.icons.forEach(([spr, dx, dy]) => draw(c, spr, Math.round(cx - spr.w / 2 + dx), Math.round(cy - spr.h / 2 + dy)));
+      step.icons().forEach(([spr, dx, dy]) => draw(c, spr, Math.round(cx - spr.w / 2 + dx), Math.round(cy - spr.h / 2 + dy)));
 
       // Step number on a pink tile in the corner.
       const tile = bevel(5, 5, (x, y) => !((x === 0 || x === 4) && (y === 0 || y === 4)), { fill: C.pinkMid, light: C.pinkLight, dark: C.pinkDark, outline: C.ink });
@@ -68,7 +69,12 @@
         const arrow = S.next();
         draw(c, arrow, x0 + CARD + Math.floor((gap - arrow.w) / 2), Y0 + Math.floor((CH - arrow.h) / 2));
       }
+    });
+    frame(c, W, H, 4, C.ink, null);
+    }, 48);
 
+    steps.forEach((step, i) => {
+      const x0 = X0 + i * (CARD + gap);
       const label = document.createElement('div');
       label.className = 'step';
       label.style.left = ((x0 + CARD / 2) * SCALE - 144) + 'px';
@@ -81,10 +87,6 @@
       num.textContent = i + 1;
       document.getElementById('labels').append(label, num);
     });
-
-    frame(c, W, H, 4, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
   }).catch((e) => console.error(e.message));
 </script>
 </body>

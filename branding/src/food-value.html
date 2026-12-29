@@ -25,7 +25,7 @@
 </div></div>
 <script>
   // Hunger points and saturation of the pingots next to the porkchops they're made from.
-  const { C, canvas, px, vGradient, draw, outline, S, frame, scaled, textures, ready } = PX;
+  const { C, px, vGradient, draw, outline, S, frame, textures, during, glint, show } = PX;
   const SCALE = 8, W = 200, H = 68, ROW = 15, Y0 = 6;
 
   textures(['item/pingot', 'item/cooked_pingot']).then((tex) => {
@@ -35,21 +35,31 @@
       ['Cooked Porkchop', S.porkchop(true), 8, 12.8],
       ['Cooked Pingot', outline(tex['item/cooked_pingot']), 9, 28.8],
     ];
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+    show(W, H, SCALE, (c) => {
     vGradient(c, 0, 0, W, H, [C.p4, C.p3, C.p3, C.p2]);
     frame(c, W, H, 4, C.ink, null);
     for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.p6); px(c, x, H - 2, C.p1); }
 
-    rows.forEach(([name, icon, hunger, saturation], i) => {
+    rows.forEach(([name, icon, hunger], i) => {
       const y = Y0 + i * ROW;
       // Every other row a little darker, and the pingots on a warm strip.
       const own = name.includes('Pingot');
       for (let x = 5; x < W - 5; x++) for (let j = 0; j < ROW - 1; j++) {
         px(c, x, y + j, own ? (j === 0 ? '#8a3f5e' : j === ROW - 2 ? '#4a1c3c' : '#662c50') : (j === 0 ? C.p4 : j === ROW - 2 ? C.p1 : C.p2));
       }
-      draw(c, icon, 9 + Math.floor((18 - icon.w) / 2), y + Math.floor((ROW - icon.h) / 2));
-      for (let k = 0; k < 10; k++) draw(c, S.drumstick(hunger >= (k + 1) * 2 ? 2 : hunger === k * 2 + 1 ? 1 : 0), 85 + k * 9, y + 3);
+      // Row by row the food shines, and then the hunger points it's worth hop.
+      draw(c, glint(icon, during(0.03 + i * 0.2, 0.2)), 9 + Math.floor((18 - icon.w) / 2), y + Math.floor((ROW - icon.h) / 2));
+      for (let k = 0; k < 10; k++) {
+        const level = hunger >= (k + 1) * 2 ? 2 : hunger === k * 2 + 1 ? 1 : 0;
+        const hop = level ? Math.round(2 * Math.sin(Math.PI * during(0.12 + i * 0.2 + k * 0.03, 0.12))) : 0;
+        draw(c, S.drumstick(level), 85 + k * 9, y + 3 - hop);
+      }
+    });
+    frame(c, W, H, 4, C.ink, null);
+    }, 48);
+
+    rows.forEach(([name, , , saturation], i) => {
+      const y = Y0 + i * ROW;
       const label = document.createElement('div');
       label.className = 'name';
       label.style.top = (y * SCALE + 26) + 'px';
@@ -60,10 +70,6 @@
       sat.textContent = saturation;
       document.getElementById('labels').append(label, sat);
     });
-
-    frame(c, W, H, 4, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
   }).catch((e) => console.error(e.message));
 </script>
 </body>

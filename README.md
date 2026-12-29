@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="Pingot. Ingot? Pig? Yes. Ingot? Pig? Cooked? Yes!" width="100%">
+<img src="branding/banner.gif" alt="Pingot. Ingot? Pig? Yes. Ingot? Pig? Cooked? Yes!" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/448885?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=3a1834&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/pingot)
 [![Minecraft LTS: 1.20.1, 1.21.1 and 26.x](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.x-f59aa4?style=for-the-badge&labelColor=3a1834)](#supported-versions)
@@ -20,14 +20,14 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **Pig + ingot = Pingot.** Put a porkchop in a blast furnace and it comes out as an ingot. An edible one. Cook that ingot and you get the **Cooked Pingot**, a top tier food with twice the saturation of a golden carrot.
 
 That's the whole mod: two foods, five recipes and nothing to configure. It was inspired by [this Reddit comment](https://www.reddit.com/r/blursedimages/comments/k438gq/blursed_pork_ingot/ge7ocbz).
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **🐷 Pingot:** a porkchop, smelted into an ingot in a blast furnace. Already more filling than the porkchop it came from.
 - **🥇 Cooked Pingot:** restores 4½ drumsticks and has more saturation than any food in vanilla Minecraft.
@@ -40,13 +40,13 @@ That's the whole mod: two foods, five recipes and nothing to configure. It was i
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge on every [supported version](#supported-versions), all from one codebase.
 
 <a name="recipes"></a>
-<img src="branding/headers/recipes.png" alt="Recipes" width="100%">
+<img src="branding/headers/recipes.gif" alt="Recipes" width="100%">
 
-<img src="branding/recipes.png" alt="Blast a porkchop into a Pingot, then cook it in a furnace, smoker or campfire for a Cooked Pingot" width="100%">
+<img src="branding/recipes.gif" alt="Blast a porkchop into a Pingot, then cook it in a furnace, smoker or campfire for a Cooked Pingot" width="100%">
 
 Or skip the raw one:
 
-<img src="branding/shortcut.png" alt="Blast a cooked porkchop straight into a Cooked Pingot" width="100%">
+<img src="branding/shortcut.gif" alt="Blast a cooked porkchop straight into a Cooked Pingot" width="100%">
 
 | Put in | Cook it in | Get | Time |
 | --- | --- | --- | :-: |
@@ -57,9 +57,9 @@ Or skip the raw one:
 | <img src="branding/items/pingot.png" alt="" width="32" height="32"> **Pingot** | Campfire | <img src="branding/items/cooked_pingot.png" alt="" width="32" height="32"> **Cooked Pingot** | 30 s |
 
 <a name="food-value"></a>
-<img src="branding/headers/food-value.png" alt="How filling is it?" width="100%">
+<img src="branding/headers/food-value.gif" alt="How filling is it?" width="100%">
 
-<img src="branding/food-value.png" alt="Porkchop: 3 hunger, 1.8 saturation. Pingot: 5 hunger, 6 saturation. Cooked Porkchop: 8 hunger, 12.8 saturation. Cooked Pingot: 9 hunger, 28.8 saturation" width="100%">
+<img src="branding/food-value.gif" alt="Porkchop: 3 hunger, 1.8 saturation. Pingot: 5 hunger, 6 saturation. Cooked Porkchop: 8 hunger, 12.8 saturation. Cooked Pingot: 9 hunger, 28.8 saturation" width="100%">
 
 | Food | Hunger | Saturation |
 | --- | :-: | :-: |
@@ -72,7 +72,7 @@ Or skip the raw one:
 One drumstick is 2 hunger. Saturation is the hidden part of your food bar that runs out first, and Minecraft caps it at your hunger level. A Cooked Pingot always fills it up to that cap.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 Download the file for your Minecraft version and mod loader from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/pingot) and put it in your `mods` folder:
 
@@ -88,7 +88,7 @@ For multiplayer, install it on the server and on every client.
 > On **NeoForge for 1.20.1**, use the Forge file. That NeoForge version still runs Forge mods.
 
 <a name="supported-versions"></a>
-<img src="branding/headers/supported-versions.png" alt="Supported versions" width="100%">
+<img src="branding/headers/supported-versions.gif" alt="Supported versions" width="100%">
 
 These are Pingot's long-term support (**LTS**) versions. They all get the same features and bug fixes.
 
@@ -104,7 +104,7 @@ These are Pingot's long-term support (**LTS**) versions. They all get the same f
 The old Forge files for 1.16.5 and 1.17.1 stay available on CurseForge, but they don't get updates anymore.
 
 <a name="faq"></a>
-<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+<img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Can I add it to a world I already have?**<br>
 Yes. It adds two items and doesn't touch world generation.
@@ -122,7 +122,7 @@ Because it's an ingot. We don't make the rules.
 We haven't asked.
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 You need Java 25 to run Gradle. It downloads the older Java versions that 1.20.1 and 1.21.1 need by itself.
 
@@ -181,10 +181,10 @@ The [`publish-curseforge`](.github/workflows/publish-curseforge.yml) workflow bu
 3. Push a tag like `v2.0.0`, or start the workflow by hand on the **Actions** tab. There you can also pick a single Minecraft version, or do a dry run that uploads nothing.
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Found a bug or have an idea? Open an issue on the [issue tracker](https://github.com/ISenseHostility/Pingot/issues). Please include your Minecraft version, your mod loader, and a log if something crashed.
 
 Pingot is © 2021 ISenseHostility, under the [MIT License](LICENSE).
 
-<img src="branding/footer.png" alt="Bacon appetit. Worth its weight in pork." width="100%">
+<img src="branding/footer.gif" alt="Bacon appetit. Worth its weight in pork." width="100%">
