@@ -354,7 +354,7 @@
    * The mascot: an ingot seen from the front, with a pig's ears, eyes and snout.
    * 26×19 before its outline.
    */
-  S.pigIngot = (kind = 'raw') => {
+  S.pigIngot = (kind = 'raw', { shine = 0, sniff = 0, blink = false } = {}) => {
     const m = METAL[kind], W = 26, H = 19;
     const span = (y) => {
       if (y < 3) return null;
@@ -367,7 +367,8 @@
       const [a, b] = span(y);
       if (y < 8) {
         // The top catches the light, with a polished streak across it.
-        const k = x + (y - 3) * 1.6;
+        // `shine` moves the streak to the right; it comes back in from the left.
+        const k = (x + (y - 3) * 1.6 - shine + 36) % 36;
         if (k >= 9 && k < 12) return C.white;
         if (k >= 13.5 && k < 15) return C.white;
         return y === 3 || x === a ? m.pale : m.light;
@@ -390,17 +391,17 @@
     }));
     // Eyes with a glint.
     [[5, 10], [18, 10]].forEach(([x, y]) => {
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) set(x + i, y + j, C.ink);
-      set(x, y, C.white);
+      for (let j = blink ? 2 : 0; j < 3; j++) for (let i = 0; i < 2; i++) set(x + i, y + j, C.ink);
+      if (!blink) set(x, y, C.white);
     });
     // Rosy cheeks.
     [[3, 13], [4, 13], [20, 13], [21, 13]].forEach(([x, y]) => set(x, y, kind === 'raw' ? C.pinkMid : '#f0a45a'));
     // The snout.
     const snout = ['.########.', '##########', '##########', '##########', '.########.'];
     snout.forEach((row, j) => [...row].forEach((ch, i) => {
-      if (ch === '#') set(8 + i, 11 + j, j === 0 ? m.pale : j === 4 ? m.dark : i > 8 ? m.mid : m.light);
+      if (ch === '#') set(8 + i, 11 + j - sniff, j === 0 ? m.pale : j === 4 ? m.dark : i > 8 ? m.mid : m.light);
     }));
-    [[10, 12], [14, 12]].forEach(([x, y]) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) set(x + i, y + j, m.deep); });
+    [[10, 12 - sniff], [14, 12 - sniff]].forEach(([x, y]) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) set(x + i, y + j, m.deep); });
     return outline({ w: W, h: H, data });
   };
 
@@ -827,8 +828,25 @@
     }
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
+  /** How far (0..1) something is that starts over once per loop, with a head start of `phase`. */
+  function loop(f, phase = 0) {
+    return (f / ICON_FRAMES + phase) % 1;
+  }
+
+  /** A sparkle that shrinks to its core and grows back. It is full on the first frame. */
+  function twinkle(ctx, spr, x, y, f, times = 1) {
+    const reach = Math.round(1 + 1.4 * Math.cos(2 * Math.PI * f * times / ICON_FRAMES));
+    const m = (spr.w - 1) / 2;
+    for (let j = 0; j < spr.h; j++) for (let i = 0; i < spr.w; i++) {
+      if (Math.hypot(i - m, j - m) <= reach) px(ctx, x + i, y + j, spr.data[j][i]);
+    }
+  }
+
   /** The 32×32 mod icon: the pig ingot, glowing from the forge, on a bevelled plum tile. */
-  function icon() {
+  function icon(f = 0) {
     const W = 32, H = 32;
     const art = canvas(W, H);
     const c = art.getContext('2d', { willReadFrequently: true });
@@ -837,13 +855,19 @@
     const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
     vGradient(c, 1, 1, W - 2, H - 2, [C.p2, C.p3, C.p4]);
     bricks(c, 1, 1, W - 2, H - 2, { light: C.p5, dark: C.p2, joint: C.p1 }, inner, { w: 10, h: 5, seed: 8 });
-    glow(c, 16, 16, 20, [C.p4, C.p5, C.p6, '#b8566a', '#e0774a', '#ffa85a', '#ffc878'], inner);
-    const pig = S.pigIngot('raw');
+    glow(c, 16, 16, 20 + Math.sin(2 * Math.PI * f / ICON_FRAMES), [C.p4, C.p5, C.p6, '#b8566a', '#e0774a', '#ffa85a', '#ffc878'], inner);
+    const pig = S.pigIngot('raw', {
+      shine: f * 36 / ICON_FRAMES, sniff: [4, 5, 8, 9].includes(f) ? 1 : 0, blink: f > 14 && f < 18,
+    });
+    // Sparks from the forge, rising behind it.
+    [[5, 5, C.flameHot, 0.5], [9, 3, C.flame, 0.7], [20, 4, C.flameHot, 0.6], [3, 9, C.flame, 0.25]].forEach(([x, y, col, start], i) => {
+      const t = loop(f, start), sway = Math.round(1.4 * (Math.sin(7 * t + i) - Math.sin(7 * start + i)));
+      px(c, x + sway, y - Math.round(12 * (t - start)), t > 0.85 ? '#b8566a' : col);
+    });
     // Its shadow, then the ingot itself.
     for (let x = 4; x < 29; x++) if (inner(x, 28)) { px(c, x, 28, C.p1); if (x > 5 && x < 27) px(c, x, 29, C.p1); }
     draw(c, pig, 2, 7);
-    draw(c, S.sparkle(C.pinkPale), 24, 2);
-    [[5, 5, C.flameHot], [9, 3, C.flame], [20, 4, C.flameHot], [3, 9, C.flame]].forEach(([x, y, col]) => px(c, x, y, col));
+    twinkle(c, S.sparkle(C.pinkPale), 24, 2, f);
     frame(c, W, H, 3, C.ink, null);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (!inner(x, y)) continue;
