@@ -1,0 +1,26 @@
+{
+  "parent": "pingot_mod:husbandry/pig_iron",
+  "display": {
+    "icon": {
+      "item": "pingot_mod:cooked_pingot"
+    },
+    "title": {
+      "translate": "advancements.pingot_mod.eat_cooked_pingot.title"
+    },
+    "description": {
+      "translate": "advancements.pingot_mod.eat_cooked_pingot.description"
+    }
+  },
+  "criteria": {
+    "ate_cooked_pingot": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "pingot_mod:cooked_pingot"
+          ]
+        }
+      }
+    }
+  }
+}

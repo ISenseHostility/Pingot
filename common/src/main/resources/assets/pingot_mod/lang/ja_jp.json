@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "ピンゴット",
   "item.pingot_mod.pingot.tooltip": "インゴット？ブタ？はい。",
   "item.pingot_mod.cooked_pingot": "焼きピンゴット",
-  "item.pingot_mod.cooked_pingot.tooltip": "インゴット？ブタ？焼いた？はい。"
+  "item.pingot_mod.cooked_pingot.tooltip": "インゴット？ブタ？焼いた？はい。",
+  "advancements.pingot_mod.pig_iron.title": "ブタの鉄",
+  "advancements.pingot_mod.pig_iron.description": "溶鉱炉で生の豚肉をピンゴットにする",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "同じ重さの豚肉の価値",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "焼きピンゴットを食べる"
 }

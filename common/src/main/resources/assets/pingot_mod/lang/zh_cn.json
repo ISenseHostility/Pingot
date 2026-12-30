@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "猪锭",
   "item.pingot_mod.pingot.tooltip": "锭？猪？是的。",
   "item.pingot_mod.cooked_pingot": "熟猪锭",
-  "item.pingot_mod.cooked_pingot.tooltip": "锭？猪？熟的？是的。"
+  "item.pingot_mod.cooked_pingot.tooltip": "锭？猪？熟的？是的。",
+  "advancements.pingot_mod.pig_iron.title": "生（猪）铁",
+  "advancements.pingot_mod.pig_iron.description": "用高炉将生猪排炼成猪锭",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "价值等重猪肉",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "吃下一个熟猪锭"
 }

@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Pingot",
   "item.pingot_mod.pingot.tooltip": "Lingot ? Cochon ? Oui.",
   "item.pingot_mod.cooked_pingot": "Pingot cuit",
-  "item.pingot_mod.cooked_pingot.tooltip": "Lingot ? Cochon ? Cuit ? Oui."
+  "item.pingot_mod.cooked_pingot.tooltip": "Lingot ? Cochon ? Cuit ? Oui.",
+  "advancements.pingot_mod.pig_iron.title": "L'âge du cochon",
+  "advancements.pingot_mod.pig_iron.description": "Faites fondre une côtelette de porc dans un haut fourneau pour obtenir un pingot.",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "Vaut son pesant de porc",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Mangez un pingot cuit."
 }

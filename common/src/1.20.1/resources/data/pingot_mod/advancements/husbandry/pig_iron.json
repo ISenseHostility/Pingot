@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "pingot_mod:pingot"
+    },
+    "title": {
+      "translate": "advancements.pingot_mod.pig_iron.title"
+    },
+    "description": {
+      "translate": "advancements.pingot_mod.pig_iron.description"
+    }
+  },
+  "criteria": {
+    "has_pingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "pingot_mod:pingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

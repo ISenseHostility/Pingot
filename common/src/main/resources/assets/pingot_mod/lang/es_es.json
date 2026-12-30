@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Pingot",
   "item.pingot_mod.pingot.tooltip": "¿Lingote? ¿Cerdo? Sí.",
   "item.pingot_mod.cooked_pingot": "Pingot cocinado",
-  "item.pingot_mod.cooked_pingot.tooltip": "¿Lingote? ¿Cerdo? ¿Cocinado? Sí."
+  "item.pingot_mod.cooked_pingot.tooltip": "¿Lingote? ¿Cerdo? ¿Cocinado? Sí.",
+  "advancements.pingot_mod.pig_iron.title": "Hierro porcino",
+  "advancements.pingot_mod.pig_iron.description": "Funde una chuleta de cerdo en un alto horno para obtener un pingot.",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "Vale su peso en cerdo",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Come un pingot cocinado."
 }

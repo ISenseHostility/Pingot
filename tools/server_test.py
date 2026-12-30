@@ -10,7 +10,7 @@ Run ./build-all.sh first. Then:
 
 For each version in versions/ this installs a server with the newest loader in build/server-test/, adds the jar from
 build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values, the
-item tags, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
+item tags, the advancements, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
 
 It needs Java 17, 21 and 25 for all versions (found in the usual places, or through JAVA_HOME_17 and so on), and only
 Python's standard library. Running it means you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA).
@@ -55,6 +55,7 @@ FOODS = [
     ('pingot_mod:cooked_pingot', 9, '28.800001f', 1, 'c:foods/cooked_meat'),
 ]
 LANG = 'assets/pingot_mod/lang/'
+ADVANCEMENTS = ('pig_iron', 'eat_cooked_pingot')
 
 
 class TestError(Exception):
@@ -138,8 +139,8 @@ def find_java(version):
 
 class ServerTest:
 
-    def __init__(self, mc, loader, java, jar):
-        self.mc, self.loader, self.java, self.jar = mc, loader, java, jar
+    def __init__(self, mc, loader, java, jar, pack_format):
+        self.mc, self.loader, self.java, self.jar, self.pack_format = mc, loader, java, jar, pack_format
         self.name = f'{mc:7} {loader:8}'
         self.folder = os.path.join(WORK, f'{mc}-{loader}')
         self.lines, self.results, self.process, self.cancelled = [], {}, None, False
@@ -186,6 +187,7 @@ class ServerTest:
             os.remove(old)
         shutil.copy(self.jar, self.path('mods'))
         shutil.rmtree(self.path('world'), ignore_errors=True)
+        self.write_data_pack()
         with socket.socket() as s:
             s.bind(('127.0.0.1', 0))
             port = s.getsockname()[1]
@@ -208,6 +210,27 @@ class ServerTest:
         if not self.wait_for(r'Done \(', 300):
             errors = [line for line in self.lines if re.search('ERROR|FATAL|Exception', line)]
             raise TestError('the server did not start: ' + ' | '.join((errors or self.lines[-3:])[:3])[:600])
+
+    def write_data_pack(self):
+        """A data pack for what the console can't look up by itself."""
+        old = self.mc == '1.20.1'
+        pack = {'description': 'Server test'}
+        pack.update({'min_format': self.pack_format, 'max_format': self.pack_format} if number(self.mc)[0] >= 26
+                    else {'pack_format': self.pack_format})
+        files = {'pack.mcmeta': {'pack': pack}}
+        if old:  # it can't check an item against a tag without a predicate
+            files['data/server_test/predicates/holds_beacon_payment.json'] = {
+                'condition': 'minecraft:entity_properties', 'entity': 'this',
+                'predicate': {'equipment': {'mainhand': {'tag': 'minecraft:beacon_payment_items'}}}}
+        # The game only loads an advancement if its parent exists, and complains in the log if it doesn't
+        for name in ADVANCEMENTS:
+            files[f'data/server_test/{"advancements" if old else "advancement"}/after_{name}.json'] = {
+                'parent': f'pingot_mod:husbandry/{name}', 'criteria': {'never': {'trigger': 'minecraft:impossible'}}}
+        for name, content in files.items():
+            file = self.path('world', 'datapacks', 'server_test', *name.split('/'))
+            os.makedirs(os.path.dirname(file), exist_ok=True)
+            with open(file, 'w', encoding='utf-8') as f:
+                json.dump(content, f)
 
     def stop(self):
         if not self.process or self.process.poll() is not None:
@@ -264,8 +287,38 @@ class ServerTest:
             self.results[f'{name} has every text'] = translated.keys() == english.keys() and all(
                 isinstance(text, str) and text.strip() for text in translated.values())
 
+    def check_advancements(self):
+        """Every recipe in the jar needs an advancement that unlocks it, or the recipe book never shows it."""
+        data = 'data/pingot_mod/'
+        with zipfile.ZipFile(self.jar) as jar:
+            names = [name for name in jar.namelist() if name.startswith(data) and name.endswith('.json')]
+            advancements = [json.loads(jar.read(name)) for name in names if re.match(data + 'advancements?/', name)]
+            english = json.loads(jar.read(LANG + 'en_us.json'))
+        recipes = {'pingot_mod:' + re.sub(r'^recipes?/|\.json$', '', name[len(data):]) for name in names
+                   if re.match(data + 'recipes?/', name)}
+        unlocked = {recipe for a in advancements for recipe in a.get('rewards', {}).get('recipes', [])}
+        self.results['the recipe book learns every recipe'] = len(recipes) == 5 and unlocked == recipes
+        shown = [a['display'] for a in advancements if 'display' in a]
+        self.results['every advancement has its texts'] = len(shown) == len(ADVANCEMENTS) and all(
+            d[text]['translate'] in english for d in shown for text in ('title', 'description'))
+        for name in ADVANCEMENTS:
+            self.results[f'advancement {name} is loaded'] = not any(
+                f'after_{name}' in line for line in self.lines)
+
+    def check_beacon(self):
+        """Beacons take both foods, still take iron and don't take porkchops."""
+        holds_payment = ('if entity @e[tag=holder,predicate=server_test:holds_beacon_payment]' if self.mc == '1.20.1'
+                         else 'if items entity @e[tag=holder] weapon.mainhand #minecraft:beacon_payment_items')
+        for item, expected in (('pingot_mod:pingot', True), ('pingot_mod:cooked_pingot', True),
+                               ('minecraft:iron_ingot', True), ('minecraft:porkchop', False)):
+            self.send('summon minecraft:armor_stand 8 -60 8 {Tags:["holder"],NoGravity:1b}',
+                      f'item replace entity @e[tag=holder] weapon.mainhand with {item}')
+            self.results[f'a beacon {"takes" if expected else "refuses"} {item}'] = expected == self.ask(holds_payment)
+            self.send('kill @e[tag=holder]')
+
     def check(self):
         self.check_languages()
+        self.check_advancements()
         modern = self.mc != '1.20.1'  # item components instead of NBT
         y = -60  # right on top of the flat world
         time.sleep(2)
@@ -294,6 +347,8 @@ class ServerTest:
             self.results[f'{block}: {ingredient} to {result} in {seconds} s'] = on_time[x]
         self.results['campfire: pingot_mod:pingot to pingot_mod:cooked_pingot'] = self.ask(
             'if entity @e[type=item,nbt={Item:{id:"pingot_mod:cooked_pingot"}}]')
+
+        self.check_beacon()
 
         # 1.20.1 has no commands to look these up
         if modern:
@@ -351,7 +406,8 @@ def find_tests(jars):
                 # NeoForge for 1.20.1 runs the Forge jar, so that target has no neoforge_version
                 project = 'forge' if loader == 'neoforge' and 'neoforge_version' not in target else loader
                 jar = os.path.join(jars, f'pingot-{project}-{target["minecraft_label"]}-{version}.jar')
-                tests.append((mc, loader, target['java_version'], jar))
+                pack_format = int(target.get('pack_max_format', target['pack_format']))
+                tests.append((mc, loader, target['java_version'], jar, pack_format))
     return sorted(tests, key=lambda t: (number(t[0]), t[1]))
 
 
@@ -370,7 +426,7 @@ def main():
         parser.error(f'not in versions/: {", ".join(sorted(unknown))}')
     tests = [t for t in tests if (not args.minecraft or t[0] in args.minecraft) and (not args.loader or t[1] in args.loader)]
     if args.list:
-        for mc, loader, java, jar in tests:
+        for mc, loader, java, jar, _ in tests:
             print(f'{mc:7} {loader:8} Java {java}  {os.path.basename(jar)}')
         return 0
     missing = sorted({t[3] for t in tests if not os.path.exists(t[3])})
@@ -382,7 +438,7 @@ def main():
         sys.exit(str(e))
 
     os.makedirs(os.path.join(WORK, 'logs'), exist_ok=True)
-    servers = [ServerTest(mc, loader, homes[java], jar) for mc, loader, java, jar in tests]
+    servers = [ServerTest(mc, loader, homes[java], jar, pack_format) for mc, loader, java, jar, pack_format in tests]
     # Don't leave servers running when someone stops the test
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

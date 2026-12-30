@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Pingot",
   "item.pingot_mod.pingot.tooltip": "Barren? Schwein? Ja.",
   "item.pingot_mod.cooked_pingot": "Gebratener Pingot",
-  "item.pingot_mod.cooked_pingot.tooltip": "Barren? Schwein? Gebraten? Ja."
+  "item.pingot_mod.cooked_pingot.tooltip": "Barren? Schwein? Gebraten? Ja.",
+  "advancements.pingot_mod.pig_iron.title": "Schwein gehabt",
+  "advancements.pingot_mod.pig_iron.description": "Schmelze rohes Schweinefleisch im Schmelzofen zu einem Pingot",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "Sein Gewicht in Schwein wert",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Iss einen gebratenen Pingot"
 }

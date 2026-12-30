@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Pingot",
   "item.pingot_mod.pingot.tooltip": "Ingot? Pig? Yes.",
   "item.pingot_mod.cooked_pingot": "Cooked Pingot",
-  "item.pingot_mod.cooked_pingot.tooltip": "Ingot? Pig? Cooked? Yes."
+  "item.pingot_mod.cooked_pingot.tooltip": "Ingot? Pig? Cooked? Yes.",
+  "advancements.pingot_mod.pig_iron.title": "Pig Iron",
+  "advancements.pingot_mod.pig_iron.description": "Blast a Porkchop into a Pingot",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "Worth Its Weight in Pork",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Eat a Cooked Pingot"
 }

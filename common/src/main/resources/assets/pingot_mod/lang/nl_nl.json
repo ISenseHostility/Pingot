@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Pingot",
   "item.pingot_mod.pingot.tooltip": "Staaf? Varken? Ja.",
   "item.pingot_mod.cooked_pingot": "Gebraden pingot",
-  "item.pingot_mod.cooked_pingot.tooltip": "Staaf? Varken? Gebraden? Ja."
+  "item.pingot_mod.cooked_pingot.tooltip": "Staaf? Varken? Gebraden? Ja.",
+  "advancements.pingot_mod.pig_iron.title": "Varkensijzer",
+  "advancements.pingot_mod.pig_iron.description": "Smelt rauw varkensvlees in een hoogoven tot een pingot",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "Zijn gewicht in varken waard",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Eet een gebraden pingot"
 }

@@ -2,5 +2,9 @@
   "item.pingot_mod.pingot": "Пингот",
   "item.pingot_mod.pingot.tooltip": "Слиток? Свинья? Да.",
   "item.pingot_mod.cooked_pingot": "Жареный пингот",
-  "item.pingot_mod.cooked_pingot.tooltip": "Слиток? Свинья? Жареная? Да."
+  "item.pingot_mod.cooked_pingot.tooltip": "Слиток? Свинья? Жареная? Да.",
+  "advancements.pingot_mod.pig_iron.title": "Свинское железо",
+  "advancements.pingot_mod.pig_iron.description": "Переплавьте сырую свинину в пингот в плавильной печи",
+  "advancements.pingot_mod.eat_cooked_pingot.title": "На вес свинины",
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Съешьте жареный пингот"
 }
