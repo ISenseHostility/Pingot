@@ -1,4 +1,26 @@
 {
+  "2.1.0": {
+    "status": "publishing",
+    "files": {
+      "fabric-1.20.1": null,
+      "forge-1.20.1": null,
+      "fabric-1.21.1": null,
+      "forge-1.21.1": null,
+      "neoforge-1.21.1": null,
+      "fabric-26.1.x": null,
+      "forge-26.1.x": null,
+      "neoforge-26.1.x": null,
+      "fabric-26.2": null,
+      "forge-26.2": null,
+      "neoforge-26.2": null,
+      "fabric-26.3": null,
+      "forge-26.3": null,
+      "neoforge-26.3": null,
+      "fabric-26.4.x": null,
+      "forge-26.4.x": null,
+      "neoforge-26.4.x": null
+    }
+  },
   "2.0.1": {
     "status": "published",
     "workflow_run": 52399945731,

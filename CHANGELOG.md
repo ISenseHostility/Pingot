@@ -2,6 +2,12 @@
 
 ---
 
+## 2.1.0
+
+- 📖 The recipe book now knows Pingots. Pick up a porkchop, cooked porkchop or Pingot, and what you can make from it shows up in the recipe book of your furnace, smoker or blast furnace.
+- 🏆 Two new advancements in the Husbandry tab: make your first Pingot for "Pig Iron", and eat a Cooked Pingot for "Worth Its Weight in Pork".
+- 💎 It's an ingot, so beacons now take it. Pay for your beacon's power with a Pingot or a Cooked Pingot.
+
 ## 2.0.1
 
 - 🗣️ Pingot now speaks more than English: Dutch, French, German, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish (Spain and Mexico). Is something off in your language? Open an issue.
