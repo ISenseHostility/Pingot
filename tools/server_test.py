@@ -10,7 +10,7 @@ Run ./build-all.sh first. Then:
 
 For each version in versions/ this installs a server with the newest loader in build/server-test/, adds the jar from
 build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values, the
-item tags, the advancements, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
+item tags, what piglins eat, the advancements, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
 
 It needs Java 17, 21 and 25 for all versions (found in the usual places, or through JAVA_HOME_17 and so on), and only
 Python's standard library. Running it means you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA).
@@ -49,10 +49,15 @@ RECIPES = [
     ('smoker', 'pingot_mod:pingot', 'pingot_mod:cooked_pingot', 5),
     ('furnace', 'pingot_mod:pingot', 'pingot_mod:cooked_pingot', 10),
 ]
-# Item, hunger, saturation (as the game stores it), index of a recipe above that makes it, tag other mods find it by
+# Item, hunger, saturation (as the game stores it), index of a recipe above that makes it, tags other mods find it by
 FOODS = [
-    ('pingot_mod:pingot', 5, '6.0f', 0, 'c:foods/raw_meat'),
-    ('pingot_mod:cooked_pingot', 9, '28.800001f', 1, 'c:foods/cooked_meat'),
+    ('pingot_mod:pingot', 5, '6.0f', 0, ('c:foods/raw_meat', 'c:foods/raw_pork')),
+    ('pingot_mod:cooked_pingot', 9, '28.800001f', 1, ('c:foods/cooked_meat', 'c:foods/cooked_pork')),
+]
+# The pork tags on 1.20.1, where Forge and Fabric mods use different ones
+OLD_PORK_TAGS = [
+    ('pingot_mod:pingot', ('forge:raw_pork', 'c:foods/raw_meats/raw_pork')),
+    ('pingot_mod:cooked_pingot', ('forge:cooked_pork', 'c:foods/cooked_meats/cooked_pork')),
 ]
 LANG = 'assets/pingot_mod/lang/'
 ADVANCEMENTS = ('pig_iron', 'eat_cooked_pingot')
@@ -211,6 +216,10 @@ class ServerTest:
             errors = [line for line in self.lines if re.search('ERROR|FATAL|Exception', line)]
             raise TestError('the server did not start: ' + ' | '.join((errors or self.lines[-3:])[:3])[:600])
 
+    @staticmethod
+    def predicate(tag):
+        return 'holds_' + re.sub(r'\W', '_', tag)
+
     def write_data_pack(self):
         """A data pack for what the console can't look up by itself."""
         old = self.mc == '1.20.1'
@@ -222,6 +231,11 @@ class ServerTest:
             files['data/server_test/predicates/holds_beacon_payment.json'] = {
                 'condition': 'minecraft:entity_properties', 'entity': 'this',
                 'predicate': {'equipment': {'mainhand': {'tag': 'minecraft:beacon_payment_items'}}}}
+            for _, tags in OLD_PORK_TAGS:
+                for tag in tags:
+                    files[f'data/server_test/predicates/{self.predicate(tag)}.json'] = {
+                        'condition': 'minecraft:entity_properties', 'entity': 'this',
+                        'predicate': {'equipment': {'mainhand': {'tag': tag}}}}
         # The game only loads an advancement if its parent exists, and complains in the log if it doesn't
         for name in ADVANCEMENTS:
             files[f'data/server_test/{"advancements" if old else "advancement"}/after_{name}.json'] = {
@@ -270,9 +284,10 @@ class ServerTest:
         """Whether a condition of /execute holds, like 'if block 0 0 0 minecraft:stone'."""
         self.asked = getattr(self, 'asked', 0) + 1
         self.send(f'execute {condition} run say YES-{self.asked}-', f'say END-{self.asked}-')
-        if not self.wait_for(f'END-{self.asked}-', 15):
+        # Only what the server says counts: when a command is wrong, the error repeats it, with the YES in it
+        if not self.wait_for(rf'\[Server\] END-{self.asked}-$', 15):
             raise TestError('the server stopped answering')
-        return any(f'YES-{self.asked}-' in line for line in self.lines)
+        return any(line.endswith(f'[Server] YES-{self.asked}-') for line in self.lines)
 
     # ---- the checks
 
@@ -316,6 +331,44 @@ class ServerTest:
             self.results[f'a beacon {"takes" if expected else "refuses"} {item}'] = expected == self.ask(holds_payment)
             self.send('kill @e[tag=holder]')
 
+    def check_old_pork_tags(self):
+        """On 1.20.1, mods find each food by the pork tags of their loader. The other food isn't in them."""
+        for item, tags in OLD_PORK_TAGS:
+            for tag in tags:
+                for food, _ in OLD_PORK_TAGS:
+                    expected = food == item
+                    self.send('summon minecraft:armor_stand 8 -60 8 {Tags:["holder"],NoGravity:1b}',
+                              f'item replace entity @e[tag=holder] weapon.mainhand with {food}')
+                    self.results[f'{food} is {"" if expected else "not "}in #{tag}'] = expected == self.ask(
+                        f'if entity @e[tag=holder,predicate=server_test:{self.predicate(tag)}]')
+                    self.send('kill @e[tag=holder]')
+
+    def check_piglins(self):
+        """Piglins pick up and eat both foods, like porkchops, and still leave other meat alone."""
+        count = 'Count:1b' if self.mc == '1.20.1' else 'count:1'
+        y = -60
+        meals = [('minecraft:porkchop', True), ('pingot_mod:pingot', True), ('pingot_mod:cooked_pingot', True), ('minecraft:beef', False)]
+        for i, (item, _) in enumerate(meals):
+            # Each one in its own glass cell, so nobody eats another one's dinner
+            x = 1 + 4 * i
+            self.send(f'fill {x - 1} {y} 10 {x + 1} {y + 3} 12 minecraft:glass',
+                      f'fill {x} {y} 11 {x} {y + 2} 11 minecraft:air',
+                      f'summon minecraft:piglin {x}.5 {y} 11.5 {{Tags:["guest{i}"],IsImmuneToZombification:1b,PersistenceRequired:1b,CanPickUpLoot:1b}}',
+                      # With empty hands they pick up anything, just to hold it
+                      f'item replace entity @e[tag=guest{i}] weapon.mainhand with minecraft:golden_sword',
+                      f'summon minecraft:item {x}.5 {y} 11.5 {{Tags:["meal{i}"],Item:{{id:"{item}",{count}}}}}')
+            self.results[f'a piglin and its {item} are there'] = self.ask(f'if entity @e[tag=guest{i}]')
+        time.sleep(8)
+        for i, (item, expected) in enumerate(meals):
+            left = self.ask(f'if entity @e[tag=meal{i}]')
+            there = self.ask(f'if entity @e[tag=guest{i}]')
+            # Food is eaten on the spot. Anything else a piglin picks up ends up in its inventory or hand
+            kept = self.ask(f'if data entity @e[tag=guest{i},limit=1] Inventory[0]') or not self.ask(
+                f'if items entity @e[tag=guest{i}] weapon.mainhand minecraft:golden_sword' if self.mc != '1.20.1' else
+                f'if data entity @e[tag=guest{i},limit=1] HandItems[{{id:"minecraft:golden_sword"}}]')
+            self.results[f'piglins {"eat" if expected else "leave"} {item}'] = there and left != expected and not kept
+        self.send(*(f'kill @e[tag=guest{i}]' for i in range(len(meals))))
+
     def check(self):
         self.check_languages()
         self.check_advancements()
@@ -349,15 +402,18 @@ class ServerTest:
             'if entity @e[type=item,nbt={Item:{id:"pingot_mod:cooked_pingot"}}]')
 
         self.check_beacon()
+        self.check_piglins()
+        if not modern:
+            self.check_old_pork_tags()
 
         # 1.20.1 has no commands to look these up
         if modern:
-            for item, nutrition, saturation, x, tag in FOODS:
+            for item, nutrition, saturation, x, tags in FOODS:
                 slot = f'if items block {x} {y} 0 container.2'
                 self.results[f'{item} is {nutrition} hunger and {saturation} saturation'] = self.ask(
                     f'{slot} {item}[minecraft:food={{nutrition:{nutrition},saturation:{saturation}}}]')
                 self.results[f'wolves eat {item}'] = self.ask(f'{slot} #minecraft:wolf_food')
-                for t in (tag, 'c:foods'):
+                for t in (*tags, 'c:foods'):
                     self.results[f'{item} is in #{t}'] = self.ask(f'{slot} #{t}')
 
         # The repository's own folder is usually called Pingot too, so a path to it doesn't count
