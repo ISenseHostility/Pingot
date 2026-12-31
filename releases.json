@@ -1,6 +1,8 @@
 {
   "2.1.1": {
-    "status": "publishing",
+    "status": "published",
+    "workflow_run": 52890317508,
+    "note": "All 17 files were uploaded once by this run. Its logs don't show the file IDs, so they are null.",
     "files": {
       "fabric-1.20.1": null,
       "forge-1.20.1": null,
