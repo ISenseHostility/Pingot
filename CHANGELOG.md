@@ -2,6 +2,11 @@
 
 ---
 
+## 2.1.1
+
+- 🐽 Piglins now eat Pingots and Cooked Pingots, just like they eat porkchops. Drop one near a piglin and it's gone.
+- 🍜 Recipes from other mods that ask for pork now take Pingots too. In Farmer's Delight, for example, you can put one in your noodle soup.
+
 ## 2.1.0
 
 - 📖 The recipe book now knows Pingots. Pick up a porkchop, cooked porkchop or Pingot, and what you can make from it shows up in the recipe book of your furnace, smoker or blast furnace.

@@ -37,7 +37,8 @@ That's the whole mod: two foods, five recipes, two advancements and nothing to c
 - **🏆 Two advancements:** "Pig Iron" and "Worth Its Weight in Pork", in the Husbandry tab.
 - **💎 Beacons take it:** it's an ingot, so you can pay for a beacon's power with one, raw or cooked.
 - **🐺 Wolves approve:** both count as meat, so you can feed them to your dogs.
-- **🥩 Works with other mods:** on 1.21.1 and newer, recipes that take any raw or cooked meat through the `c:foods/raw_meat` and `c:foods/cooked_meat` tags also take Pingots.
+- **🐽 So do piglins:** drop one near a piglin and it gobbles it up, just like a porkchop.
+- **🥩 Works with other mods:** on 1.21.1 and newer, recipes that take any raw or cooked meat through the `c:foods/raw_meat` and `c:foods/cooked_meat` tags also take Pingots. Recipes that ask for pork, like the noodle soup in Farmer's Delight, take them on 1.20.1 too.
 - **🗣️ In your language:** English, Dutch, French, German, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish (Spain and Mexico).
 - **📦 Easy on modpacks:** ordinary data pack recipes, no config and no changes to the world. Fabric needs Fabric API, Forge and NeoForge need nothing else.
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge on every [supported version](#supported-versions), all from one codebase.
@@ -162,7 +163,7 @@ Once `build-all.sh` is done, test the jars on real servers, one for every Minecr
 python3 tools/server_test.py
 ```
 
-It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values, the item tags, the advancements, the translations and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values, the item tags, what piglins eat, the advancements, the translations and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
 
 **Project layout**
 
