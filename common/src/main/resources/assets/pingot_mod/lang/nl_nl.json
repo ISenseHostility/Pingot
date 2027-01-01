@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "Varkensijzer",
   "advancements.pingot_mod.pig_iron.description": "Smelt rauw varkensvlees in een hoogoven tot een pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Zijn gewicht in varken waard",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Eet een gebraden pingot"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Eet een gebraden pingot",
+  "trim_material.pingot_mod.pingot": "Pingotmateriaal",
+  "trim_material.pingot_mod.cooked_pingot": "Gebraden-pingotmateriaal"
 }

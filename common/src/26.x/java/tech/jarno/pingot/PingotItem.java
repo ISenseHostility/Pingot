@@ -22,7 +22,7 @@ public class PingotItem extends Item {
         super(new Properties().setId(key(food)).food(new FoodProperties.Builder()
                 .nutrition(food.nutrition())
                 .saturationModifier(food.saturationModifier())
-                .build()));
+                .build()).trimMaterial(ResourceKey.create(Registries.TRIM_MATERIAL, key(food).identifier())));
         this.food = food;
     }
 

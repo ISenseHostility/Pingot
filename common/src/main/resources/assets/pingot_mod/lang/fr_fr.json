@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "L'âge du cochon",
   "advancements.pingot_mod.pig_iron.description": "Faites fondre une côtelette de porc dans un haut fourneau pour obtenir un pingot.",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Vaut son pesant de porc",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Mangez un pingot cuit."
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Mangez un pingot cuit.",
+  "trim_material.pingot_mod.pingot": "En pingot",
+  "trim_material.pingot_mod.cooked_pingot": "En pingot cuit"
 }

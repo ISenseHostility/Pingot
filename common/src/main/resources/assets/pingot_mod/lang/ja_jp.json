@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "ブタの鉄",
   "advancements.pingot_mod.pig_iron.description": "溶鉱炉で生の豚肉をピンゴットにする",
   "advancements.pingot_mod.eat_cooked_pingot.title": "同じ重さの豚肉の価値",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "焼きピンゴットを食べる"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "焼きピンゴットを食べる",
+  "trim_material.pingot_mod.pingot": "ピンゴット素材",
+  "trim_material.pingot_mod.cooked_pingot": "焼きピンゴット素材"
 }

@@ -1,0 +1,9 @@
+{
+  "asset_name": "cooked_pingot",
+  "description": {
+    "color": "#D3C088",
+    "translate": "trim_material.pingot_mod.cooked_pingot"
+  },
+  "ingredient": "pingot_mod:cooked_pingot",
+  "item_model_index": 0.0
+}

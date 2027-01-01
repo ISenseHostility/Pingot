@@ -1,0 +1,9 @@
+{
+  "asset_name": "pingot",
+  "description": {
+    "color": "#EEA5A4",
+    "translate": "trim_material.pingot_mod.pingot"
+  },
+  "ingredient": "pingot_mod:pingot",
+  "item_model_index": 0.0
+}

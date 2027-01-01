@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "Schwein gehabt",
   "advancements.pingot_mod.pig_iron.description": "Schmelze rohes Schweinefleisch im Schmelzofen zu einem Pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Sein Gewicht in Schwein wert",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Iss einen gebratenen Pingot"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Iss einen gebratenen Pingot",
+  "trim_material.pingot_mod.pingot": "Pingot",
+  "trim_material.pingot_mod.cooked_pingot": "Gebratener Pingot"
 }

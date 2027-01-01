@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "돼지 철",
   "advancements.pingot_mod.pig_iron.description": "용광로에서 돼지고기로 핑곳을 만드세요",
   "advancements.pingot_mod.eat_cooked_pingot.title": "같은 무게의 돼지고기만큼 값진",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "익힌 핑곳을 먹으세요"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "익힌 핑곳을 먹으세요",
+  "trim_material.pingot_mod.pingot": "핑곳 소재",
+  "trim_material.pingot_mod.cooked_pingot": "익힌 핑곳 소재"
 }

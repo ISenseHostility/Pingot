@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "Hierro porcino",
   "advancements.pingot_mod.pig_iron.description": "Funde una chuleta de cerdo en un alto horno para obtener un pingot.",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Vale su peso en cerdo",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Come un pingot cocinado."
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Come un pingot cocinado.",
+  "trim_material.pingot_mod.pingot": "Incrustaciones de pingot",
+  "trim_material.pingot_mod.cooked_pingot": "Incrustaciones de pingot cocinado"
 }

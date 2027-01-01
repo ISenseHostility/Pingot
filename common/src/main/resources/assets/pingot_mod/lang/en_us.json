@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "Pig Iron",
   "advancements.pingot_mod.pig_iron.description": "Blast a Porkchop into a Pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Worth Its Weight in Pork",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Eat a Cooked Pingot"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Eat a Cooked Pingot",
+  "trim_material.pingot_mod.pingot": "Pingot Material",
+  "trim_material.pingot_mod.cooked_pingot": "Cooked Pingot Material"
 }

@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "生（猪）铁",
   "advancements.pingot_mod.pig_iron.description": "用高炉将生猪排炼成猪锭",
   "advancements.pingot_mod.eat_cooked_pingot.title": "价值等重猪肉",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "吃下一个熟猪锭"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "吃下一个熟猪锭",
+  "trim_material.pingot_mod.pingot": "猪锭质",
+  "trim_material.pingot_mod.cooked_pingot": "熟猪锭质"
 }

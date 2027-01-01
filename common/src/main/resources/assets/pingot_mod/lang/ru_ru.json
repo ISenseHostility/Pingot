@@ -6,5 +6,7 @@
   "advancements.pingot_mod.pig_iron.title": "Свинское железо",
   "advancements.pingot_mod.pig_iron.description": "Переплавьте сырую свинину в пингот в плавильной печи",
   "advancements.pingot_mod.eat_cooked_pingot.title": "На вес свинины",
-  "advancements.pingot_mod.eat_cooked_pingot.description": "Съешьте жареный пингот"
+  "advancements.pingot_mod.eat_cooked_pingot.description": "Съешьте жареный пингот",
+  "trim_material.pingot_mod.pingot": "Из пингота",
+  "trim_material.pingot_mod.cooked_pingot": "Из жареного пингота"
 }

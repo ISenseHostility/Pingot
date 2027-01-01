@@ -10,7 +10,8 @@ Run ./build-all.sh first. Then:
 
 For each version in versions/ this installs a server with the newest loader in build/server-test/, adds the jar from
 build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values, the
-item tags, what piglins eat, the advancements, the translations and the log. The server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
+item tags, what piglins eat, the armor trims, the advancements, the translations and the log. The server logs end up
+in build/server-test/logs/. It exits with 1 if anything fails.
 
 It needs Java 17, 21 and 25 for all versions (found in the usual places, or through JAVA_HOME_17 and so on), and only
 Python's standard library. Running it means you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA).
@@ -61,6 +62,9 @@ OLD_PORK_TAGS = [
 ]
 LANG = 'assets/pingot_mod/lang/'
 ADVANCEMENTS = ('pig_iron', 'eat_cooked_pingot')
+# The armor trim patterns in the game. Flow and bolt came after 1.20.1
+TRIM_PATTERNS = ('coast', 'dune', 'eye', 'host', 'raiser', 'rib', 'sentry', 'shaper', 'silence', 'snout', 'spire', 'tide',
+                 'vex', 'ward', 'wayfinder', 'wild', 'flow', 'bolt')
 
 
 class TestError(Exception):
@@ -236,6 +240,9 @@ class ServerTest:
                     files[f'data/server_test/predicates/{self.predicate(tag)}.json'] = {
                         'condition': 'minecraft:entity_properties', 'entity': 'this',
                         'predicate': {'equipment': {'mainhand': {'tag': tag}}}}
+            files['data/server_test/predicates/holds_trim_material.json'] = {
+                'condition': 'minecraft:entity_properties', 'entity': 'this',
+                'predicate': {'equipment': {'mainhand': {'tag': 'minecraft:trim_materials'}}}}
         # The game only loads an advancement if its parent exists, and complains in the log if it doesn't
         for name in ADVANCEMENTS:
             files[f'data/server_test/{"advancements" if old else "advancement"}/after_{name}.json'] = {
@@ -331,6 +338,49 @@ class ServerTest:
             self.results[f'a beacon {"takes" if expected else "refuses"} {item}'] = expected == self.ask(holds_payment)
             self.send('kill @e[tag=holder]')
 
+    def check_trim_files(self):
+        """Both foods are trim materials, with a name and with colors for every pattern."""
+        version = number(self.mc)
+        with zipfile.ZipFile(self.jar) as jar:
+            names = jar.namelist()
+            english = json.loads(jar.read(LANG + 'en_us.json'))
+            # From 26.3 the game colors every pattern by itself. Before that, an atlas lists them
+            atlas = None if version >= [26, 3] else json.loads(jar.read('assets/minecraft/atlases/armor_trims.json'))['sources'][0]
+            for item, *_ in FOODS:
+                food = item.split(':')[1]
+                material = json.loads(jar.read(f'data/pingot_mod/trim_material/{food}.json'))
+                palette = material['palette_id'] if atlas is None else 'pingot_mod:' + atlas['permutations'][
+                    material['asset_name']].removeprefix('pingot_mod:palettes/')
+                self.results[f'the trim of {item} has a name and colors'] = (
+                    material['description']['translate'] in english and palette == f'pingot_mod:trim/{food}'
+                    and f'assets/pingot_mod/textures/palettes/trim/{food}.png' in names)
+        if atlas is not None:
+            patterns = TRIM_PATTERNS[:16] if self.mc == '1.20.1' else TRIM_PATTERNS
+            folders = (('trims/models/armor/{}', 'trims/models/armor/{}_leggings') if version[0] == 1 else
+                       ('trims/entity/humanoid/{}', 'trims/entity/humanoid_leggings/{}'))
+            self.results['the trims have colors for every pattern'] = sorted(
+                t.removeprefix('minecraft:') for t in atlas['textures']) == sorted(f.format(p) for p in patterns for f in folders)
+
+    def check_trims(self):
+        """Smithing tables take both foods as a trim material, still take gold and don't take porkchops."""
+        old, modern = self.mc == '1.20.1', number(self.mc)[0] >= 26
+        holds_material = ('if entity @e[tag=holder,predicate=server_test:holds_trim_material]' if old
+                          else 'if items entity @e[tag=holder] weapon.mainhand #minecraft:trim_materials')
+        for item, expected in (('pingot_mod:pingot', True), ('pingot_mod:cooked_pingot', True),
+                               ('minecraft:gold_ingot', True), ('minecraft:porkchop', False)):
+            self.send('summon minecraft:armor_stand 8 -60 8 {Tags:["holder"],NoGravity:1b}',
+                      f'item replace entity @e[tag=holder] weapon.mainhand with {item}')
+            self.results[f'a smithing table {"takes" if expected else "refuses"} {item}'] = expected == self.ask(holds_material)
+            if item.startswith('pingot_mod:'):
+                if modern:  # the item itself says which trim it gives
+                    self.results[f'{item} gives its own trim'] = self.ask(
+                        f'if items entity @e[tag=holder] weapon.mainhand {item}[minecraft:provides_trim_material="{item}"]')
+                if not old:  # 1.20.1 doesn't look at what's in the NBT, so the console can't tell there
+                    helmet = f'minecraft:iron_helmet[minecraft:trim={{material:"{item}",pattern:"minecraft:coast"}}]'
+                    self.send(f'item replace entity @e[tag=holder] armor.head with {helmet}')
+                    self.results[f'armor can have a {item} trim'] = self.ask(f'if items entity @e[tag=holder] armor.head {helmet}')
+            self.send('kill @e[tag=holder]')
+
     def check_old_pork_tags(self):
         """On 1.20.1, mods find each food by the pork tags of their loader. The other food isn't in them."""
         for item, tags in OLD_PORK_TAGS:
@@ -372,6 +422,7 @@ class ServerTest:
     def check(self):
         self.check_languages()
         self.check_advancements()
+        self.check_trim_files()
         modern = self.mc != '1.20.1'  # item components instead of NBT
         y = -60  # right on top of the flat world
         time.sleep(2)
@@ -403,6 +454,7 @@ class ServerTest:
 
         self.check_beacon()
         self.check_piglins()
+        self.check_trims()
         if not modern:
             self.check_old_pork_tags()
 
