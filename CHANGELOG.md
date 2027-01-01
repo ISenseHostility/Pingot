@@ -2,6 +2,10 @@
 
 ---
 
+## 2.2.0
+
+- 🛡️ Wear your pork. Pingots and Cooked Pingots are now armor trim materials: put one in a smithing table with your armor and a smithing template, and you get a pink or a golden brown trim. It works with every armor trim template in the game. You see the trim when the armor is worn, but the item in your inventory keeps its normal icon.
+
 ## 2.1.1
 
 - 🐽 Piglins now eat Pingots and Cooked Pingots, just like they eat porkchops. Drop one near a piglin and it's gone.

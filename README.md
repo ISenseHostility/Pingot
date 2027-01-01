@@ -24,7 +24,7 @@
 
 **Pig + ingot = Pingot.** Put a porkchop in a blast furnace and it comes out as an ingot. An edible one. Cook that ingot and you get the **Cooked Pingot**, a top tier food with twice the saturation of a golden carrot.
 
-That's the whole mod: two foods, five recipes, two advancements and nothing to configure. It was inspired by [this Reddit comment](https://www.reddit.com/r/blursedimages/comments/k438gq/blursed_pork_ingot/ge7ocbz).
+That's the whole mod: two foods, five recipes, two armor trims, two advancements and nothing to configure. It was inspired by [this Reddit comment](https://www.reddit.com/r/blursedimages/comments/k438gq/blursed_pork_ingot/ge7ocbz).
 
 <a name="features"></a>
 <img src="branding/headers/features.gif" alt="Features" width="100%">
@@ -36,6 +36,7 @@ That's the whole mod: two foods, five recipes, two advancements and nothing to c
 - **📖 In the recipe book:** the recipes unlock as soon as you pick up what goes in.
 - **🏆 Two advancements:** "Pig Iron" and "Worth Its Weight in Pork", in the Husbandry tab.
 - **💎 Beacons take it:** it's an ingot, so you can pay for a beacon's power with one, raw or cooked.
+- **🛡️ Wear your pork:** use one in a smithing table to trim your armor, in Pingot pink or Cooked Pingot brown.
 - **🐺 Wolves approve:** both count as meat, so you can feed them to your dogs.
 - **🐽 So do piglins:** drop one near a piglin and it gobbles it up, just like a porkchop.
 - **🥩 Works with other mods:** on 1.21.1 and newer, recipes that take any raw or cooked meat through the `c:foods/raw_meat` and `c:foods/cooked_meat` tags also take Pingots. Recipes that ask for pork, like the noodle soup in Farmer's Delight, take them on 1.20.1 too.
@@ -163,13 +164,13 @@ Once `build-all.sh` is done, test the jars on real servers, one for every Minecr
 python3 tools/server_test.py
 ```
 
-It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values, the item tags, what piglins eat, the advancements, the translations and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+It installs the servers in `build/server-test`, cooks every recipe on them, and checks the results, the cooking times, the food values, the item tags, what piglins eat, the armor trims, the advancements, the translations and the log. Add Minecraft versions to test only those, like `python3 tools/server_test.py 1.21.1`. It needs Java 17, 21 and 25, and running it means you agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
 
 **Project layout**
 
 | Path | What's in it |
 | --- | --- |
-| [`common/`](common) | Shared code: the two foods, recipes, advancements, textures and translations |
+| [`common/`](common) | Shared code: the two foods, recipes, armor trims, advancements, textures and translations |
 | [`fabric/`](fabric), [`forge/`](forge), [`neoforge/`](neoforge) | Registers the items and adds them to the Food & Drinks tab on each loader |
 | [`versions/`](versions) | One file per Minecraft target, with its loader versions and pack formats |
 | `*/src/main/` | Code and resources for every Minecraft version |
