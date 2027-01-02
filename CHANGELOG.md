@@ -2,6 +2,11 @@
 
 ---
 
+## 2.3.0
+
+- 🔔 Eating an ingot now sounds like eating an ingot. Pingots and Cooked Pingots clink between your teeth, with a subtitle for everyone who plays with those on.
+- 🏆 New advancement in the Husbandry tab: trim a piece of armor with a Pingot, raw or cooked, and you're the "Pig in Shining Armor". Already wearing your pork? Then you get it when you join your world.
+
 ## 2.2.0
 
 - 🛡️ Wear your pork. Pingots and Cooked Pingots are now armor trim materials: put one in a smithing table with your armor and a smithing template, and you get a pink or a golden brown trim. It works with every armor trim template in the game. You see the trim when the armor is worn, but the item in your inventory keeps its normal icon.
