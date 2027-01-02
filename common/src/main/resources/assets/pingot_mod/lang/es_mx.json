@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Funde una chuleta en un alto horno para obtener un pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Vale su peso en cerdo",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Come un pingot asado",
+  "advancements.pingot_mod.trim_with_pingot.title": "Cerdo de brillante armadura",
+  "advancements.pingot_mod.trim_with_pingot.description": "Decora una pieza de armadura con un pingot, crudo o asado",
   "trim_material.pingot_mod.pingot": "Material de pingot",
-  "trim_material.pingot_mod.cooked_pingot": "Material de pingot asado"
+  "trim_material.pingot_mod.cooked_pingot": "Material de pingot asado",
+  "subtitles.pingot_mod.item.pingot.eat": "Tintineo de pingot"
 }

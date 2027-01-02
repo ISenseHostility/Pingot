@@ -10,14 +10,15 @@ Run ./build-all.sh first. Then:
 
 For each version in versions/ this installs a server with the newest loader in build/server-test/, adds the jar from
 build/release/, cooks every recipe on a flat world and checks the result, the time it took, the food values, the
-item tags, what piglins eat, the armor trims, the advancements, the translations and the log. The server logs end up
-in build/server-test/logs/. It exits with 1 if anything fails.
+item tags, what piglins eat, the armor trims, the eating sound, the advancements, the translations and the log. The
+server logs end up in build/server-test/logs/. It exits with 1 if anything fails.
 
 It needs Java 17, 21 and 25 for all versions (found in the usual places, or through JAVA_HOME_17 and so on), and only
 Python's standard library. Running it means you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA).
 """
 import argparse
 import concurrent.futures
+import functools
 import glob
 import json
 import os
@@ -37,6 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.path.join(ROOT, 'build', 'server-test')
 LOADERS = ('fabric', 'forge', 'neoforge')
 
+GAME_VERSIONS = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'
 FABRIC_META = 'https://meta.fabricmc.net/v2/versions'
 FABRIC_API = 'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api'
 FORGE = 'https://maven.minecraftforge.net/net/minecraftforge/forge'
@@ -61,7 +63,8 @@ OLD_PORK_TAGS = [
     ('pingot_mod:cooked_pingot', ('forge:cooked_pork', 'c:foods/cooked_meats/cooked_pork')),
 ]
 LANG = 'assets/pingot_mod/lang/'
-ADVANCEMENTS = ('pig_iron', 'eat_cooked_pingot')
+ADVANCEMENTS = ('pig_iron', 'eat_cooked_pingot', 'trim_with_pingot')
+EAT_SOUND = 'item.pingot.eat'
 # The armor trim patterns in the game. Flow and bolt came after 1.20.1
 TRIM_PATTERNS = ('coast', 'dune', 'eye', 'host', 'raiser', 'rib', 'sentry', 'shaper', 'silence', 'snout', 'spire', 'tide',
                  'vex', 'ward', 'wayfinder', 'wild', 'flow', 'bolt')
@@ -110,6 +113,14 @@ def newest(maven, pattern):
     if not matching:
         raise TestError(f'no version like {pattern} in {maven}')
     return max(matching, key=number)
+
+
+@functools.lru_cache(None)
+def game_sounds(mc):
+    """The names of all files in the game's asset index, where the sounds are. The server doesn't have them."""
+    versions = json.loads(download(GAME_VERSIONS))['versions']
+    version = json.loads(download(next(v['url'] for v in versions if v['id'] == mc)))
+    return frozenset(json.loads(download(version['assetIndex']['url']))['objects'])
 
 
 def loader_version(mc, loader):
@@ -247,6 +258,16 @@ class ServerTest:
         for name in ADVANCEMENTS:
             files[f'data/server_test/{"advancements" if old else "advancement"}/after_{name}.json'] = {
                 'parent': f'pingot_mod:husbandry/{name}', 'criteria': {'never': {'trigger': 'minecraft:impossible'}}}
+        # The conditions of the trim advancement, as predicates for whatever something wears on its head
+        with zipfile.ZipFile(self.jar) as jar:
+            criteria = json.loads(jar.read(f'data/pingot_mod/{"advancements" if old else "advancement"}/husbandry/trim_with_pingot.json'))['criteria']
+        for item, *_ in FOODS:
+            food = item.split(':')[1]
+            # 26.3 renamed these keys
+            condition, equipment = ('type', 'minecraft:equipment') if number(self.mc) >= [26, 3] else ('condition', 'equipment')
+            files[f'data/server_test/{"predicates" if old else "predicate"}/wears_{food}_trim.json'] = {
+                condition: 'minecraft:entity_properties', 'entity': 'this',
+                'predicate': {equipment: {'head': criteria[f'has_{food}_trim']['conditions']['items'][0]}}}
         for name, content in files.items():
             file = self.path('world', 'datapacks', 'server_test', *name.split('/'))
             os.makedirs(os.path.dirname(file), exist_ok=True)
@@ -381,6 +402,36 @@ class ServerTest:
                     self.results[f'armor can have a {item} trim'] = self.ask(f'if items entity @e[tag=holder] armor.head {helmet}')
             self.send('kill @e[tag=holder]')
 
+    def check_trim_advancement(self):
+        """The advancement for trimming armor only counts armor with the trim of that food."""
+        foods = [item.split(':')[1] for item, *_ in FOODS]
+        for material in ('pingot_mod:pingot', 'pingot_mod:cooked_pingot', 'minecraft:gold', None):
+            trim = f'{{material:"{material}",pattern:"minecraft:coast"}}'
+            helmet = 'minecraft:iron_helmet' + ('' if not material else
+                                                f'{{Trim:{trim}}}' if self.mc == '1.20.1' else f'[minecraft:trim={trim}]')
+            self.send('summon minecraft:armor_stand 8 -60 8 {Tags:["holder"],NoGravity:1b}',
+                      f'item replace entity @e[tag=holder] armor.head with {helmet}')
+            for food in foods:
+                expected = material == f'pingot_mod:{food}'
+                self.results[f'the {food} trim advancement {"counts" if expected else "ignores"} a {material} trim'] = (
+                    expected == self.ask(f'if entity @e[tag=holder,predicate=server_test:wears_{food}_trim]')
+                    # Ignoring it only counts if the helmet is really there
+                    and self.ask('if data entity @e[tag=holder,limit=1] ' + (
+                        'ArmorItems[3].id' if number(self.mc)[0] == 1 else 'equipment.head.id')))
+            self.send('kill @e[tag=holder]')
+
+    def check_eating_sound(self):
+        """The jar has the eating sound, with a subtitle and with sounds that are in the game."""
+        with zipfile.ZipFile(self.jar) as jar:
+            sound = json.loads(jar.read('assets/pingot_mod/sounds.json'))[EAT_SOUND]
+            english = json.loads(jar.read(LANG + 'en_us.json'))
+            self.results['the eating sound has a name in the code'] = EAT_SOUND.encode() in jar.read('tech/jarno/pingot/PingotFood.class')
+        self.results['the eating sound has a subtitle'] = sound['subtitle'] in english
+        files = [s if isinstance(s, str) else s['name'] for s in sound['sounds']]
+        known = game_sounds(self.mc)
+        self.results['the eating sound uses sounds from the game'] = bool(files) and all(
+            f.startswith('minecraft:') and f'minecraft/sounds/{f.removeprefix("minecraft:")}.ogg' in known for f in files)
+
     def check_old_pork_tags(self):
         """On 1.20.1, mods find each food by the pork tags of their loader. The other food isn't in them."""
         for item, tags in OLD_PORK_TAGS:
@@ -423,6 +474,7 @@ class ServerTest:
         self.check_languages()
         self.check_advancements()
         self.check_trim_files()
+        self.check_eating_sound()
         modern = self.mc != '1.20.1'  # item components instead of NBT
         y = -60  # right on top of the flat world
         time.sleep(2)
@@ -455,6 +507,7 @@ class ServerTest:
         self.check_beacon()
         self.check_piglins()
         self.check_trims()
+        self.check_trim_advancement()
         if not modern:
             self.check_old_pork_tags()
 
@@ -464,6 +517,9 @@ class ServerTest:
                 slot = f'if items block {x} {y} 0 container.2'
                 self.results[f'{item} is {nutrition} hunger and {saturation} saturation'] = self.ask(
                     f'{slot} {item}[minecraft:food={{nutrition:{nutrition},saturation:{saturation}}}]')
+                if number(self.mc)[0] >= 26:  # older versions have the sound in the code, where the console can't see it
+                    self.results[f'{item} has its own eating sound'] = self.ask(
+                        f'{slot} {item}[minecraft:consumable={{sound:{{sound_id:"pingot_mod:{EAT_SOUND}"}}}}]')
                 self.results[f'wolves eat {item}'] = self.ask(f'{slot} #minecraft:wolf_food')
                 for t in (*tags, 'c:foods'):
                     self.results[f'{item} is in #{t}'] = self.ask(f'{slot} #{t}')

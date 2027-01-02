@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Schmelze rohes Schweinefleisch im Schmelzofen zu einem Pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Sein Gewicht in Schwein wert",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Iss einen gebratenen Pingot",
+  "advancements.pingot_mod.trim_with_pingot.title": "Schwein in glänzender Rüstung",
+  "advancements.pingot_mod.trim_with_pingot.description": "Versieh ein Rüstungsteil mit einem Besatz aus rohem oder gebratenem Pingot",
   "trim_material.pingot_mod.pingot": "Pingot",
-  "trim_material.pingot_mod.cooked_pingot": "Gebratener Pingot"
+  "trim_material.pingot_mod.cooked_pingot": "Gebratener Pingot",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot klimpert"
 }

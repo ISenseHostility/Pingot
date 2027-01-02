@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Smelt rauw varkensvlees in een hoogoven tot een pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Zijn gewicht in varken waard",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Eet een gebraden pingot",
+  "advancements.pingot_mod.trim_with_pingot.title": "Ridder op het witte varken",
+  "advancements.pingot_mod.trim_with_pingot.description": "Versier een stuk harnas met een rauwe of gebraden pingot",
   "trim_material.pingot_mod.pingot": "Pingotmateriaal",
-  "trim_material.pingot_mod.cooked_pingot": "Gebraden-pingotmateriaal"
+  "trim_material.pingot_mod.cooked_pingot": "Gebraden-pingotmateriaal",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot rinkelt"
 }

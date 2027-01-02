@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Przetop surową wieprzowinę w piecu hutniczym na pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Wart swojej wagi w wieprzowinie",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Zjedz pieczony pingot",
+  "advancements.pingot_mod.trim_with_pingot.title": "Świnia w lśniącej zbroi",
+  "advancements.pingot_mod.trim_with_pingot.description": "Przyozdób element zbroi surowym lub pieczonym pingotem",
   "trim_material.pingot_mod.pingot": "Pingotowy materiał",
-  "trim_material.pingot_mod.cooked_pingot": "Materiał z pieczonego pingota"
+  "trim_material.pingot_mod.cooked_pingot": "Materiał z pieczonego pingota",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot brzdęka"
 }

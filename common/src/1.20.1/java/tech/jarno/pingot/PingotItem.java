@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,9 @@ import java.util.List;
 
 /** A pingot, raw or cooked, for Minecraft 1.20.1. */
 public class PingotItem extends Item {
+
+    // Not in the registry: the game sends a sound like this to players by its name
+    private static final SoundEvent EAT_SOUND = SoundEvent.createVariableRangeEvent(new ResourceLocation(PingotFood.MOD_ID, PingotFood.EAT_SOUND));
 
     private final PingotFood food;
 
@@ -29,6 +33,11 @@ public class PingotItem extends Item {
 
     public static ResourceKey<Item> key(PingotFood food) {
         return ResourceKey.create(Registries.ITEM, new ResourceLocation(PingotFood.MOD_ID, food.id()));
+    }
+
+    @Override
+    public SoundEvent getEatingSound() {
+        return EAT_SOUND;
     }
 
     @Override

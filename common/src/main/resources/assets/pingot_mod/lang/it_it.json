@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Fondi una costoletta di maiale in un forno fusorio per ottenere un pingot.",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Vale tanto maiale quanto pesa",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Mangia un pingot cotto.",
+  "advancements.pingot_mod.trim_with_pingot.title": "Maiale dall'armatura scintillante",
+  "advancements.pingot_mod.trim_with_pingot.description": "Orna un pezzo d'armatura con un pingot, crudo o cotto.",
   "trim_material.pingot_mod.pingot": "Di pingot",
-  "trim_material.pingot_mod.cooked_pingot": "Di pingot cotto"
+  "trim_material.pingot_mod.cooked_pingot": "Di pingot cotto",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot tintinna"
 }

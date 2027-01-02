@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Blast a Porkchop into a Pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Worth Its Weight in Pork",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Eat a Cooked Pingot",
+  "advancements.pingot_mod.trim_with_pingot.title": "Pig in Shining Armor",
+  "advancements.pingot_mod.trim_with_pingot.description": "Trim a piece of armor with a Pingot, raw or cooked",
   "trim_material.pingot_mod.pingot": "Pingot Material",
-  "trim_material.pingot_mod.cooked_pingot": "Cooked Pingot Material"
+  "trim_material.pingot_mod.cooked_pingot": "Cooked Pingot Material",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot clinks"
 }

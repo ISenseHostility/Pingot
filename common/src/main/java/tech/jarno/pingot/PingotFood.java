@@ -12,6 +12,9 @@ public enum PingotFood {
     /** The mod ID. It's {@code pingot_mod} since the first release, so existing worlds keep their pingots. */
     public static final String MOD_ID = "pingot_mod";
 
+    /** The sound of eating one, without the mod ID. What you hear is in {@code sounds.json}. */
+    public static final String EAT_SOUND = "item.pingot.eat";
+
     private final String id;
     private final int nutrition;
     private final float saturationModifier;

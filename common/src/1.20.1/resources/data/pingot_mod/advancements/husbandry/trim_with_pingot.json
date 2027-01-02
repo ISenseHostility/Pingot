@@ -1,0 +1,42 @@
+{
+  "parent": "pingot_mod:husbandry/pig_iron",
+  "display": {
+    "icon": {
+      "item": "minecraft:iron_chestplate"
+    },
+    "title": {
+      "translate": "advancements.pingot_mod.trim_with_pingot.title"
+    },
+    "description": {
+      "translate": "advancements.pingot_mod.trim_with_pingot.description"
+    }
+  },
+  "criteria": {
+    "has_pingot_trim": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "nbt": "{Trim:{material:\"pingot_mod:pingot\"}}"
+          }
+        ]
+      }
+    },
+    "has_cooked_pingot_trim": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "nbt": "{Trim:{material:\"pingot_mod:cooked_pingot\"}}"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_pingot_trim",
+      "has_cooked_pingot_trim"
+    ]
+  ]
+}

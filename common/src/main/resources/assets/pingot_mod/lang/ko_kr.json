@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "용광로에서 돼지고기로 핑곳을 만드세요",
   "advancements.pingot_mod.eat_cooked_pingot.title": "같은 무게의 돼지고기만큼 값진",
   "advancements.pingot_mod.eat_cooked_pingot.description": "익힌 핑곳을 먹으세요",
+  "advancements.pingot_mod.trim_with_pingot.title": "빛나는 갑옷을 입은 돼지",
+  "advancements.pingot_mod.trim_with_pingot.description": "날것이나 익힌 핑곳으로 갑옷을 장식하세요",
   "trim_material.pingot_mod.pingot": "핑곳 소재",
-  "trim_material.pingot_mod.cooked_pingot": "익힌 핑곳 소재"
+  "trim_material.pingot_mod.cooked_pingot": "익힌 핑곳 소재",
+  "subtitles.pingot_mod.item.pingot.eat": "핑곳이 짤랑거림"
 }

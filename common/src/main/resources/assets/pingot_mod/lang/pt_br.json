@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "Funda uma Costeleta de Porco em um Alto-Forno para obter um Pingot",
   "advancements.pingot_mod.eat_cooked_pingot.title": "Vale Seu Peso em Porco",
   "advancements.pingot_mod.eat_cooked_pingot.description": "Coma um Pingot Assado",
+  "advancements.pingot_mod.trim_with_pingot.title": "Porco de Armadura Brilhante",
+  "advancements.pingot_mod.trim_with_pingot.description": "Enfeite uma peça de armadura com um Pingot, cru ou assado",
   "trim_material.pingot_mod.pingot": "Material de Pingot",
-  "trim_material.pingot_mod.cooked_pingot": "Material de Pingot Assado"
+  "trim_material.pingot_mod.cooked_pingot": "Material de Pingot Assado",
+  "subtitles.pingot_mod.item.pingot.eat": "Pingot tine"
 }

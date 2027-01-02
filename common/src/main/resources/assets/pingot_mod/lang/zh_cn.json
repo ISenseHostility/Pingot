@@ -7,6 +7,9 @@
   "advancements.pingot_mod.pig_iron.description": "用高炉将生猪排炼成猪锭",
   "advancements.pingot_mod.eat_cooked_pingot.title": "价值等重猪肉",
   "advancements.pingot_mod.eat_cooked_pingot.description": "吃下一个熟猪锭",
+  "advancements.pingot_mod.trim_with_pingot.title": "身披闪亮盔甲的猪",
+  "advancements.pingot_mod.trim_with_pingot.description": "用生的或熟的猪锭为一件盔甲添加纹饰",
   "trim_material.pingot_mod.pingot": "猪锭质",
-  "trim_material.pingot_mod.cooked_pingot": "熟猪锭质"
+  "trim_material.pingot_mod.cooked_pingot": "熟猪锭质",
+  "subtitles.pingot_mod.item.pingot.eat": "猪锭：叮当"
 }
